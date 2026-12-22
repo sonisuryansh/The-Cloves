@@ -20,7 +20,7 @@ import {
 import { useAppStore } from '@/stores/useAppStore'
 import { DropdownMenu } from '@/components/ui/DropdownMenu'
 import { Avatar } from '@/components/ui/Avatar'
-import { cn } from '@/lib/utils'
+import { cn, isAdminUser } from '@/lib/utils'
 
 export const Sidebar: React.FC = () => {
   const {
@@ -35,6 +35,7 @@ export const Sidebar: React.FC = () => {
   } = useAppStore()
 
   const location = useLocation()
+  const isAdmin = isAdminUser(currentUser)
 
   // Badge counts
   const myOpenTasksCount = tasks.filter(
@@ -93,11 +94,15 @@ export const Sidebar: React.FC = () => {
     {
       title: 'Administration',
       items: [
-        {
-          label: 'Team Members',
-          path: '/team',
-          icon: <Users className="w-4 h-4 shrink-0" />
-        },
+        ...(isAdmin
+          ? [
+              {
+                label: 'Team Members',
+                path: '/team',
+                icon: <Users className="w-4 h-4 shrink-0" />
+              }
+            ]
+          : []),
         {
           label: 'Settings',
           path: '/settings',
@@ -129,13 +134,13 @@ export const Sidebar: React.FC = () => {
   return (
     <aside
       className={cn(
-        'relative flex flex-col h-screen border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 transition-all duration-300 z-30 select-none shrink-0',
+        'relative flex flex-col h-full min-h-0 max-h-full overflow-hidden border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 transition-all duration-300 z-30 select-none shrink-0',
         sidebarCollapsed ? 'w-[72px]' : 'w-64'
       )}
     >
       {/* Brand & Workspace Switcher Header */}
-      <div className="p-3.5 border-b border-slate-100 dark:border-slate-800/80">
-        <div className="flex items-center justify-between mb-3 px-1">
+      <div className="shrink-0 p-3 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="flex items-center justify-between mb-2.5 px-1">
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <Zap className="w-4 h-4 fill-current" />
@@ -192,11 +197,11 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav aria-label="Main navigation" className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 space-y-3.5">
         {navigationSections.map((section, idx) => (
-          <div key={idx} className="space-y-1">
+          <div key={idx} className="space-y-0.5">
             {!sidebarCollapsed && (
-              <h4 className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">
+              <h4 className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
                 {section.title}
               </h4>
             )}
@@ -212,7 +217,7 @@ export const Sidebar: React.FC = () => {
                   to={item.path}
                   title={sidebarCollapsed ? item.label : undefined}
                   className={cn(
-                    'flex items-center gap-3 px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 relative group',
+                    'flex items-center gap-3 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 relative group',
                     isActive
                       ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/60'
@@ -243,16 +248,16 @@ export const Sidebar: React.FC = () => {
             })}
           </div>
         ))}
-      </div>
+      </nav>
 
-      {/* User Footer Profile */}
-      <div className="p-3 border-t border-slate-100 dark:border-slate-800/80">
+      {/* User Footer Profile (fixed at bottom) */}
+      <div className="shrink-0 p-2.5 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900/90">
         <NavLink
           to="/settings"
           className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
         >
           <Avatar
-            name={currentUser.name}
+            name={currentUser.name || 'User'}
             src={currentUser.avatar}
             size="sm"
             status="online"
@@ -260,10 +265,10 @@ export const Sidebar: React.FC = () => {
           {!sidebarCollapsed && (
             <div className="flex flex-col truncate">
               <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                {currentUser.name}
+                {currentUser.name || 'Account'}
               </span>
               <span className="text-[10px] text-slate-400 truncate">
-                {currentUser.role}
+                {currentUser.role || (isAdmin ? 'Admin' : 'Member')}
               </span>
             </div>
           )}

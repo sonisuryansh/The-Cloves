@@ -29,6 +29,10 @@ export const CreateTaskModal: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (projects.length === 0) {
+      setError('Create a project before adding a task')
+      return
+    }
     if (!title.trim()) {
       setError('Task title is required')
       return
@@ -193,7 +197,7 @@ export const CreateTaskModal: React.FC = () => {
           >
             Cancel
           </Button>
-          <Button type="submit">
+          <Button type="submit" disabled={projects.length === 0} title={projects.length === 0 ? 'Create a project first' : undefined}>
             Create Task
           </Button>
         </div>

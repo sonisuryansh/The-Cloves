@@ -13,7 +13,7 @@ import {
   TaskAttachment
 } from '@/types'
 import { PROJECT_TEMPLATES } from '@/constants/templates'
-import { isToday, isTomorrow, parseISO } from 'date-fns'
+import { isThisWeek, isToday, isTomorrow, parseISO } from 'date-fns'
 
 const DEFAULT_WORKSPACE: Workspace = {
   id: 'ws-default',
@@ -25,10 +25,11 @@ const DEFAULT_WORKSPACE: Workspace = {
 
 const DEFAULT_USER: User = {
   id: 'user-local',
-  name: 'Workspace User',
+  name: '',
   email: '',
   avatar: '',
-  role: 'Member',
+  role: 'Administrator',
+  systemRole: 'ADMIN',
   department: '',
   status: 'active',
   permissions: []
@@ -541,7 +542,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }).length
 
-    const completedThisWeek = tasks.filter((t) => t.status === 'done').length
+    const completedThisWeek = tasks.filter((t) => {
+      if (t.status !== 'done' || !t.completedAt) return false
+      try {
+        return isThisWeek(parseISO(t.completedAt), { weekStartsOn: 1 })
+      } catch {
+        return false
+      }
+    }).length
     const atRiskProjects = projects.filter((p) => p.health === 'at-risk').length
 
     return {

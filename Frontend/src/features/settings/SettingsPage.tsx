@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { useAppStore } from '@/stores/useAppStore'
+import { isAdminUser } from '@/lib/utils'
 import {
   getApiClientConfig,
   updateApiClientConfig,
@@ -36,11 +37,15 @@ import {
 import { toast } from 'sonner'
 
 type SettingsTab = 'profile' | 'workspace' | 'notifications' | 'appearance' | 'api' | 'security'
+const ADMIN_SETTINGS_TABS: SettingsTab[] = ['workspace', 'api', 'security']
 
 export const SettingsPage: React.FC = () => {
   const { currentUser, currentWorkspace, setCurrentWorkspace, activities } = useAppStore()
+  const isAdmin = isAdminUser(currentUser)
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
+  const visibleTab: SettingsTab =
+    !isAdmin && ADMIN_SETTINGS_TABS.includes(activeTab) ? 'profile' : activeTab
 
   // Profile Form state
   const [profileName, setProfileName] = useState(currentUser.name)
@@ -130,14 +135,15 @@ export const SettingsPage: React.FC = () => {
     toast.success('Workspace details saved')
   }
 
-  const tabs = [
+  const allTabs: { id: SettingsTab; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
     { id: 'profile', label: 'My Profile', icon: <User className="w-4 h-4" /> },
-    { id: 'workspace', label: 'Workspace', icon: <Building2 className="w-4 h-4" /> },
+    { id: 'workspace', label: 'Workspace', icon: <Building2 className="w-4 h-4" />, adminOnly: true },
     { id: 'appearance', label: 'Appearance', icon: <Sliders className="w-4 h-4" /> },
     { id: 'notifications', label: 'Notifications', icon: <Bell className="w-4 h-4" /> },
-    { id: 'api', label: 'API & Services', icon: <Database className="w-4 h-4" /> },
-    { id: 'security', label: 'Security & Audit', icon: <ShieldCheck className="w-4 h-4" /> }
+    { id: 'api', label: 'API & Services', icon: <Database className="w-4 h-4" />, adminOnly: true },
+    { id: 'security', label: 'Security & Audit', icon: <ShieldCheck className="w-4 h-4" />, adminOnly: true }
   ]
+  const tabs = allTabs.filter((tab) => !tab.adminOnly || isAdmin)
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -149,11 +155,11 @@ export const SettingsPage: React.FC = () => {
       {/* Modern Navigation Tabs */}
       <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-px gap-1">
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.id
+          const isActive = visibleTab === tab.id
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as SettingsTab)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-t-lg transition-all border-b-2 whitespace-nowrap ${
                 isActive
                   ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20'
@@ -168,7 +174,7 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* TAB 1: Profile & Account */}
-      {activeTab === 'profile' && (
+      {visibleTab === 'profile' && (
         <form onSubmit={handleSaveProfile} className="space-y-6">
           <Card>
             <CardHeader>
@@ -277,7 +283,7 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {/* TAB 2: Workspace & Subscription */}
-      {activeTab === 'workspace' && (
+      {isAdmin && visibleTab === 'workspace' && (
         <form onSubmit={handleSaveWorkspace} className="space-y-6">
           <Card>
             <CardHeader>
@@ -389,7 +395,7 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {/* TAB 3: Appearance & Display */}
-      {activeTab === 'appearance' && (
+      {visibleTab === 'appearance' && (
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -478,7 +484,7 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {/* TAB 4: Notifications & Alert Routing */}
-      {activeTab === 'notifications' && (
+      {visibleTab === 'notifications' && (
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -552,7 +558,7 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {/* TAB 5: Centralized API & Service Configuration (Phase 12 Architecture) */}
-      {activeTab === 'api' && (
+      {isAdmin && visibleTab === 'api' && (
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -730,7 +736,7 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {/* TAB 6: Security & Audit Logs */}
-      {activeTab === 'security' && (
+      {isAdmin && visibleTab === 'security' && (
         <div className="space-y-6">
           <Card>
             <CardHeader>

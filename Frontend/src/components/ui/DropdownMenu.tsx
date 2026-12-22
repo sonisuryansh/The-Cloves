@@ -7,6 +7,7 @@ export interface DropdownMenuItem {
   icon?: React.ReactNode
   destructive?: boolean
   disabled?: boolean
+  title?: string
   divider?: boolean
 }
 
@@ -67,7 +68,9 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
               <button
                 key={index}
                 disabled={item.disabled}
+                title={item.title}
                 onClick={() => {
+                  if (item.disabled) return
                   if (item.onClick) item.onClick()
                   setIsOpen(false)
                 }}

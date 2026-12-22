@@ -115,3 +115,63 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(107, 114, 128, 0.6);
 }
+
+/* Responsive stacked layout for data tables in narrow containers */
+.responsive-table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.responsive-table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+@container (width < 600px) {
+  .responsive-table-wrapper table,
+  .responsive-table-wrapper thead,
+  .responsive-table-wrapper tbody,
+  .responsive-table-wrapper tr,
+  .responsive-table-wrapper th,
+  .responsive-table-wrapper td {
+    display: block;
+  }
+
+  .responsive-table-wrapper thead {
+    display: none;
+  }
+
+  .responsive-table-wrapper tbody tr {
+    margin: 0.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  .responsive-table-wrapper tbody th {
+    background-color: hsl(var(--muted));
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .responsive-table-wrapper tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.875rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.6);
+  }
+
+  .responsive-table-wrapper tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .responsive-table-wrapper tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: 0.7rem;
+    color: hsl(var(--muted-foreground));
+  }
+}

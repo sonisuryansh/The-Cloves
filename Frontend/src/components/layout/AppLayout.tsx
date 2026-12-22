@@ -15,9 +15,9 @@ export const AppLayout: React.FC = () => {
   const { theme } = useAppStore()
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
+    <div className="flex h-screen h-dvh w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
       {/* Desktop Sidebar */}
-      <div className="hidden lg:flex">
+      <div className="hidden lg:flex h-full min-h-0">
         <Sidebar />
       </div>
 
@@ -28,10 +28,11 @@ export const AppLayout: React.FC = () => {
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <div className="relative flex flex-col w-72 bg-white dark:bg-slate-900 z-10 shadow-2xl">
+          <div className="relative flex flex-col w-72 h-full max-h-dvh min-h-0 overflow-hidden bg-white dark:bg-slate-900 z-10 shadow-2xl">
             <button
               onClick={() => setMobileSidebarOpen(false)}
-              className="absolute top-3 right-3 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              className="absolute top-3 right-3 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 z-40"
+              aria-label="Close navigation"
             >
               <X className="w-5 h-5" />
             </button>

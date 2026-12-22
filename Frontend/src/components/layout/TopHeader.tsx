@@ -26,11 +26,13 @@ export const TopHeader: React.FC<{ onMobileMenuClick?: () => void }> = ({
 }) => {
   const {
     currentUser,
+    projects,
     setCreateTaskModalOpen,
     setCreateProjectModalOpen,
     setSearchModalOpen,
     aiInsights
   } = useAppStore()
+  const hasProjects = projects.length > 0
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -58,10 +60,14 @@ export const TopHeader: React.FC<{ onMobileMenuClick?: () => void }> = ({
       label: (
         <div className="flex flex-col py-0.5">
           <span className="font-semibold text-slate-800 dark:text-slate-100">New Task</span>
-          <span className="text-[10px] text-slate-400">Add an issue, bug, or action item</span>
+          <span className="text-[10px] text-slate-400">
+            {hasProjects ? 'Add an issue, bug, or action item' : 'Create a project first'}
+          </span>
         </div>
       ),
       icon: <CheckCircle2 className="w-4 h-4 text-blue-500" />,
+      disabled: !hasProjects,
+      title: !hasProjects ? 'Create a project before adding tasks' : undefined,
       onClick: () => setCreateTaskModalOpen(true)
     },
     {

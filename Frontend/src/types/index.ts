@@ -4,6 +4,7 @@ export interface User {
   email: string
   avatar: string
   role: string
+  systemRole?: 'ADMIN' | 'USER'
   department: string
   status?: 'active' | 'invited' | 'away'
   joinedDate?: string
@@ -160,6 +161,25 @@ export interface ActivityEvent {
   targetTitle: string
   targetId: string
   timestamp: string
+}
+
+export type ForecastStatus =
+  | 'COMPLETED'
+  | 'OVERDUE'
+  | 'ON_TRACK'
+  | 'AT_RISK'
+  | 'DELAYED'
+  | 'INSUFFICIENT_DATA'
+
+export interface DashboardProjectRow {
+  id: string
+  key?: string
+  name: string
+  progressPercentage: number | null
+  remainingPoints: number | null
+  deadline: string | null
+  forecastDate: string | null
+  status: ForecastStatus | null
 }
 
 export interface Workspace {

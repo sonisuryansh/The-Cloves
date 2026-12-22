@@ -11,6 +11,7 @@ import { ReportsPage } from '@/features/reports/ReportsPage'
 import { TeamPage } from '@/features/team/TeamPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { RequireAdmin } from '@/components/common/RequireAdmin'
 
 export const router = createBrowserRouter([
   {
@@ -64,7 +65,11 @@ export const router = createBrowserRouter([
       },
       {
         path: 'team',
-        element: <TeamPage />
+        element: (
+          <RequireAdmin>
+            <TeamPage />
+          </RequireAdmin>
+        )
       },
       {
         path: 'settings',

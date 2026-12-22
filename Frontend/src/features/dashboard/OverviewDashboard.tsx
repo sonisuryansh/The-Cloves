@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useAppStore } from '@/stores/useAppStore'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -7,28 +7,27 @@ import { Avatar } from '@/components/ui/Avatar'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { EmptyState } from '@/components/common/EmptyState'
 import { formatSmartDueDate, formatRelativeTime, formatDate } from '@/lib/dates'
+import { getFirstName, isAdminUser } from '@/lib/utils'
+import { fetchDashboardProjects } from '@/services/dashboard'
+import { ProjectProgressTable } from './ProjectProgressTable'
 import {
   FolderGit2,
   CheckSquare,
   Clock,
   CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   Plus,
   Sparkles,
   Calendar as CalendarIcon,
-  Cpu,
   Layers,
   ChevronRight,
   TrendingUp,
   Activity,
-  Check,
-  ShieldAlert,
-  Info
+  Check
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { TaskStatus } from '@/types'
+import { DashboardProjectRow, TaskStatus } from '@/types'
 
 export const OverviewDashboard: React.FC = () => {
   const {
@@ -37,6 +36,7 @@ export const OverviewDashboard: React.FC = () => {
     getComputedProjects,
     getMyTasks,
     getDashboardKPIs,
+    tasks,
     aiInsights,
     markInsightReviewed,
     activities,
@@ -48,10 +48,49 @@ export const OverviewDashboard: React.FC = () => {
 
   const navigate = useNavigate()
   const [isScanning, setIsScanning] = useState(false)
+  const [dashboardRows, setDashboardRows] = useState<DashboardProjectRow[] | null>(null)
+  const [dashboardLoading, setDashboardLoading] = useState(false)
 
+  const isAdmin = isAdminUser(currentUser)
   const kpis = getDashboardKPIs()
   const computedProjects = getComputedProjects()
   const myTasks = getMyTasks()
+  const myOpenTasks = myTasks.filter((t) => t.status !== 'done')
+  const hasProjects = computedProjects.length > 0
+  const hasDataForRiskScan = computedProjects.length > 0 || tasks.length > 0
+  const onTrackCount = computedProjects.filter((p) => p.health === 'on-track').length
+  const inProgressCount = myTasks.filter((t) => t.status === 'in_progress').length
+  const urgentCount = myTasks.filter((t) => t.priority === 'urgent' && t.status !== 'done').length
+
+  useEffect(() => {
+    if (!isAdmin) return
+    let active = true
+    setDashboardLoading(true)
+    fetchDashboardProjects()
+      .then((rows) => {
+        if (active) setDashboardRows(rows)
+      })
+      .finally(() => {
+        if (active) setDashboardLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [isAdmin])
+
+  const projectTableRows: DashboardProjectRow[] =
+    dashboardRows !== null
+      ? dashboardRows
+      : computedProjects.map((p) => ({
+          id: p.id,
+          key: p.key,
+          name: p.name,
+          progressPercentage: null,
+          remainingPoints: null,
+          deadline: p.dueDate || null,
+          forecastDate: null,
+          status: null
+        }))
 
   // Contextual greeting
   const getGreeting = () => {
@@ -60,8 +99,11 @@ export const OverviewDashboard: React.FC = () => {
     if (hour < 18) return 'Good afternoon'
     return 'Good evening'
   }
+  const firstName = getFirstName(currentUser.name)
+  const greetingText = firstName ? `${getGreeting()}, ${firstName}` : getGreeting()
 
   const handleRunAiScan = () => {
+    if (!hasDataForRiskScan) return
     setIsScanning(true)
     setTimeout(() => {
       setIsScanning(false)
@@ -79,7 +121,7 @@ export const OverviewDashboard: React.FC = () => {
         <div className="space-y-1.5 z-10">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-              {getGreeting()}, {currentUser.name.split(' ')[0]}
+              {greetingText}
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
@@ -88,28 +130,27 @@ export const OverviewDashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Quick Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 z-10">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleRunAiScan}
-            isLoading={isScanning}
-            className="bg-white/10 text-white border-white/20 hover:bg-white/20"
-            leftIcon={<Sparkles className="w-3.5 h-3.5 text-blue-300" />}
-          >
-            Run Risk Scan
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={() => setCreateTaskModalOpen(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white border-none shadow-sm"
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Create Task
-          </Button>
-        </div>
+        {/* Quick Actions (Admin-only Risk Scan; Create Task lives in header Create & My Tasks) */}
+        {isAdmin && (
+          <div className="flex flex-wrap items-center gap-2.5 z-10">
+            <span
+              className="inline-flex"
+              title={!hasDataForRiskScan ? 'Add projects and tasks before running a risk scan.' : undefined}
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!hasDataForRiskScan}
+                onClick={handleRunAiScan}
+                isLoading={isScanning}
+                className="bg-white/10 text-white border-white/20 hover:bg-white/20 disabled:opacity-50"
+                leftIcon={<Sparkles className="w-3.5 h-3.5 text-blue-300" />}
+              >
+                Run Risk Scan
+              </Button>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* B. Four KPI Cards */}
@@ -134,11 +175,11 @@ export const OverviewDashboard: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                {computedProjects.filter((p) => p.health === 'on-track').length} On Track
+              <span className={onTrackCount === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-emerald-600 dark:text-emerald-400'}>
+                {onTrackCount} On Track
               </span>
               <span>•</span>
-              <span className="font-medium text-red-600 dark:text-red-400">
+              <span className={kpis.atRiskProjects === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-red-600 dark:text-red-400'}>
                 {kpis.atRiskProjects} At Risk
               </span>
             </div>
@@ -165,8 +206,8 @@ export const OverviewDashboard: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-medium text-blue-600 dark:text-blue-400">
-                {myTasks.filter((t) => t.status === 'in_progress').length} In Progress
+              <span className={inProgressCount === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-blue-600 dark:text-blue-400'}>
+                {inProgressCount} In Progress
               </span>
               <span>•</span>
               <span>Across {kpis.activeProjects} project{kpis.activeProjects === 1 ? '' : 's'}</span>
@@ -194,8 +235,8 @@ export const OverviewDashboard: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-medium text-amber-600 dark:text-amber-400">
-                {myTasks.filter((t) => t.priority === 'urgent' && t.status !== 'done').length} urgent
+              <span className={urgentCount === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-amber-600 dark:text-amber-400'}>
+                {urgentCount} urgent
               </span>
               <span>•</span>
               <span>{kpis.dueSoon === 0 ? 'All clear' : 'Needs prompt action'}</span>
@@ -223,14 +264,25 @@ export const OverviewDashboard: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-              <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                Calculated from task data
+              <TrendingUp className={kpis.completedThisWeek === 0 ? 'w-3.5 h-3.5 text-slate-400' : 'w-3.5 h-3.5 text-emerald-500'} />
+              <span className={kpis.completedThisWeek === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-emerald-600 dark:text-emerald-400'}>
+                {kpis.completedThisWeek} completed this week
               </span>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Admin-only Project Progress Table */}
+      {isAdmin && (
+        <ProjectProgressTable
+          rows={projectTableRows}
+          isLoading={dashboardLoading}
+          apiUnavailable={dashboardRows === null}
+          onRowClick={(projectId) => navigate(`/projects/${projectId}`)}
+          onCreateProject={() => setCreateProjectModalOpen(true)}
+        />
+      )}
 
       {/* Main 12-Column Grid: 8-Column Primary, 4-Column Secondary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -253,14 +305,20 @@ export const OverviewDashboard: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => setCreateTaskModalOpen(true)}
-                  leftIcon={<Plus className="w-3.5 h-3.5" />}
+                <span
+                  className="inline-flex"
+                  title={!hasProjects ? 'Create a project before adding tasks.' : undefined}
                 >
-                  Add Task
-                </Button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={!hasProjects}
+                    onClick={() => setCreateTaskModalOpen(true)}
+                    leftIcon={<Plus className="w-3.5 h-3.5" />}
+                  >
+                    Add Task
+                  </Button>
+                </span>
                 <Button
                   size="xs"
                   variant="outline"
@@ -361,7 +419,22 @@ export const OverviewDashboard: React.FC = () => {
                 )
               })}
 
-              {myTasks.length === 0 && (
+              {!hasProjects && (
+                <EmptyState
+                  icon={<FolderGit2 className="w-6 h-6" />}
+                  title={isAdmin ? 'Create your first project' : 'No project assigned yet'}
+                  description={
+                    isAdmin
+                      ? 'Create a project first before adding tasks.'
+                      : 'Once an administrator assigns you to a project, your tasks will appear here.'
+                  }
+                  actionLabel={isAdmin ? 'New Project' : undefined}
+                  onAction={isAdmin ? () => setCreateProjectModalOpen(true) : undefined}
+                  className="m-4"
+                />
+              )}
+
+              {hasProjects && myOpenTasks.length === 0 && (
                 <EmptyState
                   icon={<CheckSquare className="w-6 h-6" />}
                   title="All Caught Up!"
@@ -462,10 +535,14 @@ export const OverviewDashboard: React.FC = () => {
               {computedProjects.length === 0 && (
                 <EmptyState
                   icon={<Layers className="w-6 h-6" />}
-                  title="No active projects"
-                  description="Initialize a new engineering project or choose an industrial template."
-                  actionLabel="New Project"
-                  onAction={() => setCreateProjectModalOpen(true)}
+                  title={isAdmin ? 'Create your first project' : 'No project assigned yet'}
+                  description={
+                    isAdmin
+                      ? 'Initialize a new engineering project or choose an industrial template.'
+                      : 'Contact your administrator to be assigned to a project.'
+                  }
+                  actionLabel={isAdmin ? 'New Project' : undefined}
+                  onAction={isAdmin ? () => setCreateProjectModalOpen(true) : undefined}
                   className="m-4"
                 />
               )}
