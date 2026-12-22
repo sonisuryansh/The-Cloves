@@ -38,7 +38,7 @@ import { toast } from 'sonner'
 type SettingsTab = 'profile' | 'workspace' | 'notifications' | 'appearance' | 'api' | 'security'
 
 export const SettingsPage: React.FC = () => {
-  const { currentUser, currentWorkspace, setCurrentWorkspace } = useAppStore()
+  const { currentUser, currentWorkspace, setCurrentWorkspace, activities } = useAppStore()
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
 
@@ -637,7 +637,7 @@ export const SettingsPage: React.FC = () => {
                   <Input
                     value={apiState.baseUrl}
                     onChange={(e) => handleUpdateApiConfig({ baseUrl: e.target.value })}
-                    placeholder="https://api.thecloves.internal/v1"
+                    placeholder="https://api.example.com/v1"
                     className="font-mono text-xs"
                   />
                   <Button
@@ -763,36 +763,8 @@ export const SettingsPage: React.FC = () => {
                 <h5 className="font-bold text-slate-800 dark:text-slate-200">
                   Active Workspace Sessions
                 </h5>
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
-                  {[
-                    {
-                      device: 'Windows 11 Workstation (Current)',
-                      location: 'Detroit Plant Line 04 Internal Subnet (10.24.110.14)',
-                      active: 'Active now',
-                      icon: <Laptop className="w-4 h-4 text-emerald-500" />
-                    },
-                    {
-                      device: 'Field Rugged Tablet (Panasonic Toughbook)',
-                      location: 'Plant Gantry Bay C (10.24.110.89)',
-                      active: '2 hours ago',
-                      icon: <Laptop className="w-4 h-4 text-slate-400" />
-                    }
-                  ].map((s, idx) => (
-                    <div key={idx} className="p-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        {s.icon}
-                        <div>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 block">
-                            {s.device}
-                          </span>
-                          <span className="text-[11px] text-slate-500">{s.location}</span>
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                        {s.active}
-                      </span>
-                    </div>
-                  ))}
+                <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center text-[11px] text-slate-400">
+                  No remote sessions recorded. Connect a backend authentication provider to track active sessions.
                 </div>
               </div>
 
@@ -802,39 +774,27 @@ export const SettingsPage: React.FC = () => {
                   Security Audit Events
                 </h5>
                 <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-[11px]">
-                  {[
-                    {
-                      event: 'API Token generated for manufacturing gateway',
-                      actor: 'alex.morgan@thecloves.internal',
-                      time: 'Today at 14:22 UTC',
-                      status: 'Success'
-                    },
-                    {
-                      event: 'Production hold acknowledged for Order #PO-9021',
-                      actor: 'marcus.v@thecloves.internal',
-                      time: 'Today at 11:05 UTC',
-                      status: 'Success'
-                    },
-                    {
-                      event: 'New team member invited: Jordan Hayes',
-                      actor: 'alex.morgan@thecloves.internal',
-                      time: 'Yesterday at 16:45 UTC',
-                      status: 'Success'
-                    }
-                  ].map((evt, idx) => (
-                    <div key={idx} className="p-2.5 flex items-center justify-between">
-                      <div>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200 block">
-                          {evt.event}
-                        </span>
-                        <span className="text-slate-500">{evt.actor}</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="font-mono text-slate-400 block">{evt.time}</span>
-                        <span className="text-emerald-600 font-semibold">{evt.status}</span>
-                      </div>
+                  {activities.length === 0 ? (
+                    <div className="p-4 text-center text-slate-400">
+                      No audit events recorded yet.
                     </div>
-                  ))}
+                  ) : (
+                    activities.slice(0, 10).map((evt) => (
+                      <div key={evt.id} className="p-2.5 flex items-center justify-between">
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block">
+                            {evt.action} {evt.targetTitle}
+                          </span>
+                          <span className="text-slate-500">{evt.user.email || evt.user.name}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-mono text-slate-400 block">
+                            {new Date(evt.timestamp).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </CardContent>

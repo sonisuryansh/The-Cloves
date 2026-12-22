@@ -33,11 +33,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   }
 
   const getInitials = (n: string) => {
-    const parts = n.trim().split(' ')
+    const trimmed = n.trim()
+    if (!trimmed) return '?'
+    const parts = trimmed.split(/\s+/)
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
     }
-    return n.substring(0, 2).toUpperCase()
+    return trimmed.substring(0, 2).toUpperCase()
   }
 
   // Consistent background color derived from name string

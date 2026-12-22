@@ -34,8 +34,11 @@ export const TopHeader: React.FC<{ onMobileMenuClick?: () => void }> = ({
 
   const location = useLocation()
   const navigate = useNavigate()
-  const [unreadNotifications, setUnreadNotifications] = useState(aiInsights.length + 1)
+  const [notificationsDismissed, setNotificationsDismissed] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
+  const unreadNotifications = notificationsDismissed
+    ? 0
+    : aiInsights.filter((ins) => !ins.isReviewed).length
 
   // Derive breadcrumbs based on location
   const pathParts = location.pathname.split('/').filter(Boolean)
@@ -171,7 +174,7 @@ export const TopHeader: React.FC<{ onMobileMenuClick?: () => void }> = ({
                 </span>
                 <button
                   onClick={() => {
-                    setUnreadNotifications(0)
+                    setNotificationsDismissed(true)
                     toast.success('All notifications marked as read')
                   }}
                   className="text-[11px] text-blue-600 hover:underline font-medium"
@@ -181,30 +184,36 @@ export const TopHeader: React.FC<{ onMobileMenuClick?: () => void }> = ({
               </div>
 
               <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto mt-2">
-                {aiInsights.slice(0, 3).map((ins) => (
-                  <div
-                    key={ins.id}
-                    className="py-2.5 px-1 hover:bg-slate-50 dark:hover:bg-slate-800/40 rounded-lg cursor-pointer transition-colors"
-                    onClick={() => {
-                      setShowNotifications(false)
-                      navigate('/insights')
-                    }}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className="p-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-600 shrink-0 mt-0.5">
-                        <AlertTriangle className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                          {ins.title}
+                {aiInsights.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-400">
+                    No notifications yet.
+                  </div>
+                ) : (
+                  aiInsights.slice(0, 3).map((ins) => (
+                    <div
+                      key={ins.id}
+                      className="py-2.5 px-1 hover:bg-slate-50 dark:hover:bg-slate-800/40 rounded-lg cursor-pointer transition-colors"
+                      onClick={() => {
+                        setShowNotifications(false)
+                        navigate('/insights')
+                      }}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <div className="p-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-600 shrink-0 mt-0.5">
+                          <AlertTriangle className="w-3.5 h-3.5" />
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
-                          {ins.description}
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                            {ins.title}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                            {ins.description}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           )}

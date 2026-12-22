@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { useAppStore } from '@/stores/useAppStore'
-import { MOCK_USERS } from '@/mocks/mockData'
+import { EmptyState } from '@/components/common/EmptyState'
 import {
   ResponsiveContainer,
   BarChart,
@@ -32,7 +32,7 @@ import {
 import { toast } from 'sonner'
 
 export const ReportsPage: React.FC = () => {
-  const { getComputedProjects, tasks, productionOrders } = useAppStore()
+  const { getComputedProjects, tasks, productionOrders, teamMembers } = useAppStore()
   const [dateRange, setDateRange] = useState<'7d' | '30d' | 'q4' | 'all'>('30d')
 
   const projects = getComputedProjects()
@@ -40,22 +40,28 @@ export const ReportsPage: React.FC = () => {
   const completedTasks = tasks.filter((t) => t.status === 'done').length
   const overdueTasks = tasks.filter((t) => {
     if (t.status === 'done' || !t.dueDate) return false
-    return new Date(t.dueDate).getTime() < new Date('2026-10-14').getTime()
+    return new Date(t.dueDate).getTime() < Date.now()
   }).length
 
   const completionRate = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100)
+  const totalEstimatedHours = tasks.reduce((sum, t) => sum + (t.estimatedHours || 0), 0)
+  const avgYield =
+    productionOrders.length === 0
+      ? null
+      : (
+          productionOrders.reduce((sum, o) => sum + (o.batchQualityScore ?? 0), 0) /
+          productionOrders.length
+        ).toFixed(1)
 
-  // Trend data for completion over sprints (simulated weekly progression)
-  const completionTrendData = [
-    { week: 'Week 38', Planned: 10, Completed: 8, Velocity: 82 },
-    { week: 'Week 39', Planned: 16, Completed: 14, Velocity: 88 },
-    { week: 'Week 40', Planned: 22, Completed: 19, Velocity: 86 },
-    { week: 'Week 41', Planned: 28, Completed: 24, Velocity: 92 },
-    { week: 'Current (W42)', Planned: 34, Completed: completedTasks, Velocity: 94 }
-  ]
+  // Derive completion trend from real tasks grouped by project (empty when no projects/tasks exist)
+  const completionTrendData = projects.map((proj) => ({
+    name: proj.key,
+    Planned: proj.totalTasks || 0,
+    Completed: proj.completedTasks || 0
+  }))
 
   // Workload distribution data by team member
-  const workloadData = MOCK_USERS.map((user) => {
+  const workloadData = teamMembers.map((user) => {
     const userTasks = tasks.filter((t) => t.assignee?.id === user.id)
     const active = userTasks.filter((t) => t.status !== 'done').length
     const done = userTasks.filter((t) => t.status === 'done').length
@@ -155,7 +161,7 @@ export const ReportsPage: React.FC = () => {
               Total Sprint Hours
             </span>
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
-              88 hrs
+              {totalEstimatedHours} hrs
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
               Estimated engineering capacity
@@ -169,10 +175,12 @@ export const ReportsPage: React.FC = () => {
               Manufacturing Yield
             </span>
             <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-              98.2%
+              {avgYield !== null ? `${avgYield}%` : '—'}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
-              First-pass inspection tolerance
+              {productionOrders.length === 0
+                ? 'No production orders logged'
+                : 'Average batch quality score'}
             </div>
           </CardContent>
         </Card>
@@ -192,30 +200,37 @@ export const ReportsPage: React.FC = () => {
                 Cumulative completed tasks vs planned velocity
               </p>
             </div>
-            <span className="text-[10px] text-slate-400">Weekly Cadence</span>
+            <span className="text-[10px] text-slate-400">By Project</span>
           </div>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={completionTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                    borderColor: '#334155',
-                    borderRadius: '8px',
-                    color: '#fff',
-                    fontSize: '12px'
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Line type="monotone" dataKey="Planned" stroke="#94a3b8" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Completed" stroke="#2563eb" strokeWidth={2.5} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          {completionTrendData.length === 0 ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+              No project or task data available yet.
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={completionTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#ffffff',
+                      borderColor: '#e2e8f0',
+                      borderRadius: '8px',
+                      color: '#0f172a',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Line type="monotone" dataKey="Planned" stroke="#94a3b8" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Completed" stroke="#2563eb" strokeWidth={2.5} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </Card>
 
         {/* Workload Distribution */}
@@ -233,27 +248,34 @@ export const ReportsPage: React.FC = () => {
             <span className="text-[10px] text-slate-400">Current Sprint</span>
           </div>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={workloadData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                    borderColor: '#334155',
-                    borderRadius: '8px',
-                    color: '#fff',
-                    fontSize: '12px'
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="Active" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Completed" fill="#10b981" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {workloadData.length === 0 ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+              No team members added yet.
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={workloadData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#ffffff',
+                      borderColor: '#e2e8f0',
+                      borderRadius: '8px',
+                      color: '#0f172a',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  <Bar dataKey="Active" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Completed" fill="#10b981" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </Card>
       </div>
 
@@ -270,22 +292,30 @@ export const ReportsPage: React.FC = () => {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {projects.map((proj) => (
-            <div key={proj.id} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    {proj.name} ({proj.key})
+          {projects.length === 0 ? (
+            <EmptyState
+              icon={<BarChart3 className="w-6 h-6" />}
+              title="No project reports yet"
+              description="Create projects and tasks to see computed health and velocity summaries."
+            />
+          ) : (
+            projects.map((proj) => (
+              <div key={proj.id} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {proj.name} ({proj.key})
+                    </span>
+                    <Badge health={proj.health} />
+                  </div>
+                  <span className="text-slate-500">
+                    {proj.completedTasks} / {proj.totalTasks} deliverables ({proj.progressPercentage}%)
                   </span>
-                  <Badge health={proj.health} />
                 </div>
-                <span className="text-slate-500">
-                  {proj.completedTasks} / {proj.totalTasks} deliverables ({proj.progressPercentage}%)
-                </span>
+                <ProgressBar value={proj.progressPercentage || 0} size="sm" variant="auto" />
               </div>
-              <ProgressBar value={proj.progressPercentage || 0} size="sm" variant="auto" />
-            </div>
-          ))}
+            ))
+          )}
         </CardContent>
       </Card>
     </div>

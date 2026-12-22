@@ -300,7 +300,11 @@ export const TeamPage: React.FC = () => {
 
       {filteredMembers.length === 0 && (
         <Card className="p-8 text-center text-slate-400">
-          <p className="text-sm font-medium">No team members match your current filters.</p>
+          <p className="text-sm font-medium">
+            {teamMembers.length === 0
+              ? 'No team members added yet. Invite a member to get started.'
+              : 'No team members match your current filters.'}
+          </p>
         </Card>
       )}
 

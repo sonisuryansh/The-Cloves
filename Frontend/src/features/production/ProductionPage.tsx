@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/Badge'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ProductionOrderDetailModal } from './ProductionOrderDetailModal'
-import { MOCK_EQUIPMENT } from '@/mocks/mockData'
 import { ProductionOrder } from '@/types'
 import {
   ResponsiveContainer,
@@ -37,7 +36,7 @@ import {
 import { toast } from 'sonner'
 
 export const ProductionPage: React.FC = () => {
-  const { productionOrders, updateProductionOrderStatus } = useAppStore()
+  const { productionOrders, equipment, updateProductionOrderStatus } = useAppStore()
 
   const [selectedOrder, setSelectedOrder] = useState<ProductionOrder | null>(null)
   const [tempThreshold, setTempThreshold] = useState(45)
@@ -46,7 +45,10 @@ export const ProductionPage: React.FC = () => {
 
   const activeOrders = productionOrders.filter((o) => o.status === 'running')
   const delayedOrders = productionOrders.filter((o) => o.status === 'delayed')
-  const completedOrders = productionOrders.filter((o) => o.status === 'completed')
+  const avgEfficiency =
+    equipment.length === 0
+      ? null
+      : (equipment.reduce((sum, eq) => sum + eq.efficiency, 0) / equipment.length).toFixed(1)
 
   // Prepare chart data for planned vs actual output
   const outputChartData = productionOrders.map((o) => ({
@@ -86,14 +88,6 @@ export const ProductionPage: React.FC = () => {
           </div>
         }
       />
-
-      {/* Notice Banner */}
-      <div className="flex items-start gap-3 p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 text-xs text-blue-900 dark:text-blue-200">
-        <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-        <div className="leading-relaxed">
-          <span className="font-semibold">Simulated Shopfloor Telemetry:</span> Production orders, pick-and-place lines, and cycle times are mocked to demonstrate real-time industrial supervision without live physical PLC/SCADA connections.
-        </div>
-      </div>
 
       {/* Configurable Thresholds Drawer */}
       {showThresholdSettings && (
@@ -155,7 +149,7 @@ export const ProductionPage: React.FC = () => {
               {activeOrders.length}
             </div>
             <div className="text-[11px] text-emerald-600 font-medium mt-1">
-              Running at nominal cycle speed
+              {activeOrders.length === 0 ? 'No batches currently running' : 'Running at nominal cycle speed'}
             </div>
           </CardContent>
         </Card>
@@ -169,7 +163,9 @@ export const ProductionPage: React.FC = () => {
               {delayedOrders.length}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
-              1 feeder jam under maintenance
+              {delayedOrders.length === 0
+                ? 'No delays reported'
+                : `${delayedOrders.length} order${delayedOrders.length === 1 ? '' : 's'} behind schedule`}
             </div>
           </CardContent>
         </Card>
@@ -180,10 +176,12 @@ export const ProductionPage: React.FC = () => {
               Overall Line Health
             </span>
             <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-              98.4%
+              {avgEfficiency !== null ? `${avgEfficiency}%` : '—'}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
-              Calculated across 4 cells
+              {equipment.length === 0
+                ? 'No equipment telemetry connected'
+                : `Calculated across ${equipment.length} cell${equipment.length === 1 ? '' : 's'}`}
             </div>
           </CardContent>
         </Card>
@@ -191,13 +189,13 @@ export const ProductionPage: React.FC = () => {
         <Card>
           <CardContent className="p-4">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-              Mean Time Between Failures
+              Total Units Produced
             </span>
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
-              420 hrs
+              {productionOrders.reduce((sum, o) => sum + o.producedQuantity, 0)}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
-              ISO-13849 Compliance
+              Across {productionOrders.length} work order{productionOrders.length === 1 ? '' : 's'}
             </div>
           </CardContent>
         </Card>
@@ -215,30 +213,37 @@ export const ProductionPage: React.FC = () => {
               Target batch volume versus verified shopfloor units produced
             </p>
           </div>
-          <span className="text-[11px] text-slate-400">Sample Production Telemetry</span>
+          <span className="text-[11px] text-slate-400">Live Output Data</span>
         </div>
 
-        <div className="h-60 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={outputChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                  borderColor: '#334155',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  fontSize: '12px'
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: '11px' }} />
-              <Bar dataKey="Target" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Produced" fill="#10b981" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        {outputChartData.length === 0 ? (
+          <div className="h-44 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+            No production orders available to chart yet.
+          </div>
+        ) : (
+          <div className="h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={outputChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    borderColor: '#e2e8f0',
+                    borderRadius: '8px',
+                    color: '#0f172a',
+                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    fontSize: '12px'
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Bar dataKey="Target" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Produced" fill="#10b981" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </Card>
 
       {/* Equipment Status Telemetry Grid */}
@@ -248,8 +253,15 @@ export const ProductionPage: React.FC = () => {
           <span>Shopfloor Equipment Telemetry & Health</span>
         </h3>
 
+        {equipment.length === 0 ? (
+          <EmptyState
+            icon={<Cpu className="w-6 h-6" />}
+            title="No equipment connected"
+            description="Connect a production line or telemetry source to view equipment health."
+          />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MOCK_EQUIPMENT.map((eq) => {
+          {equipment.map((eq) => {
             const hasTempWarning = eq.temperatureC > tempThreshold
             const hasVibeWarning = eq.vibrationMmS > vibrationThreshold
             const isWarning = eq.status === 'warning' || hasTempWarning || hasVibeWarning
@@ -315,6 +327,7 @@ export const ProductionPage: React.FC = () => {
             )
           })}
         </div>
+        )}
       </div>
 
       {/* Production Orders Table */}

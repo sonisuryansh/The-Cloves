@@ -29,12 +29,12 @@ export class ApiError extends Error {
 }
 
 const DEFAULT_CONFIG: ApiClientConfig = {
-  baseUrl: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || 'https://api.thecloves.internal/v1',
+  baseUrl: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '',
   timeoutMs: 8000,
   mode: 'mock',
   mockLatencyMs: 0,
   simulateErrors: false,
-  apiKey: 'tc_live_mock_8f93a1e2b4',
+  apiKey: undefined,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

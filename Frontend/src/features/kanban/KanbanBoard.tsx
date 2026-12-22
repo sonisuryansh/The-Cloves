@@ -17,7 +17,6 @@ import { KanbanColumn } from './KanbanColumn'
 import { KanbanCard } from './KanbanCard'
 import { useAppStore } from '@/stores/useAppStore'
 import { SearchInput } from '@/components/common/SearchInput'
-import { MOCK_USERS } from '@/mocks/mockData'
 import { Filter, SlidersHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -39,6 +38,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
     setSelectedTaskId,
     addTask,
     projects,
+    teamMembers,
     currentUser
   } = useAppStore()
 
@@ -194,7 +194,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
               className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
             >
               <option value="all">Everyone</option>
-              {MOCK_USERS.map((u) => (
+              {teamMembers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}
                 </option>

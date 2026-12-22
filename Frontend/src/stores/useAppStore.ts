@@ -3,6 +3,7 @@ import {
   Project,
   Task,
   ProductionOrder,
+  EquipmentUnit,
   AIInsight,
   ActivityEvent,
   Workspace,
@@ -11,18 +12,27 @@ import {
   TaskPriority,
   TaskAttachment
 } from '@/types'
-import {
-  INITIAL_PROJECTS,
-  INITIAL_TASKS,
-  INITIAL_PRODUCTION_ORDERS,
-  INITIAL_AI_INSIGHTS,
-  INITIAL_ACTIVITIES,
-  MOCK_WORKSPACES,
-  MOCK_USERS,
-  CURRENT_USER,
-  PROJECT_TEMPLATES
-} from '@/mocks/mockData'
+import { PROJECT_TEMPLATES } from '@/constants/templates'
 import { isToday, isTomorrow, parseISO } from 'date-fns'
+
+const DEFAULT_WORKSPACE: Workspace = {
+  id: 'ws-default',
+  name: 'My Workspace',
+  code: '',
+  plan: '',
+  membersCount: 0
+}
+
+const DEFAULT_USER: User = {
+  id: 'user-local',
+  name: 'Workspace User',
+  email: '',
+  avatar: '',
+  role: 'Member',
+  department: '',
+  status: 'active',
+  permissions: []
+}
 
 interface AppState {
   // Theme & Layout
@@ -42,6 +52,7 @@ interface AppState {
   projects: Project[]
   tasks: Task[]
   productionOrders: ProductionOrder[]
+  equipment: EquipmentUnit[]
   aiInsights: AIInsight[]
   activities: ActivityEvent[]
   teamMembers: User[]
@@ -116,18 +127,19 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSidebarCollapsed: (collapsed: boolean) => set({ sidebarCollapsed: collapsed }),
 
   // Initial Workspace
-  currentWorkspace: MOCK_WORKSPACES[0],
-  workspaces: MOCK_WORKSPACES,
-  currentUser: CURRENT_USER,
+  currentWorkspace: DEFAULT_WORKSPACE,
+  workspaces: [],
+  currentUser: DEFAULT_USER,
   setCurrentWorkspace: (workspace: Workspace) => set({ currentWorkspace: workspace }),
 
   // Initial Data
-  projects: INITIAL_PROJECTS,
-  tasks: INITIAL_TASKS,
-  productionOrders: INITIAL_PRODUCTION_ORDERS,
-  aiInsights: INITIAL_AI_INSIGHTS,
-  activities: INITIAL_ACTIVITIES,
-  teamMembers: MOCK_USERS,
+  projects: [],
+  tasks: [],
+  productionOrders: [],
+  equipment: [],
+  aiInsights: [],
+  activities: [],
+  teamMembers: [],
 
   // Modals
   isCreateTaskModalOpen: false,

@@ -3,7 +3,6 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAppStore } from '@/stores/useAppStore'
-import { MOCK_USERS } from '@/mocks/mockData'
 import { TaskPriority } from '@/types'
 import { toast } from 'sonner'
 
@@ -12,6 +11,7 @@ export const CreateTaskModal: React.FC = () => {
     isCreateTaskModalOpen,
     setCreateTaskModalOpen,
     projects,
+    teamMembers,
     currentUser,
     addTask
   } = useAppStore()
@@ -20,7 +20,7 @@ export const CreateTaskModal: React.FC = () => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<TaskPriority>('medium')
-  const [assigneeId, setAssigneeId] = useState(currentUser.id)
+  const [assigneeId, setAssigneeId] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [estimatedHours, setEstimatedHours] = useState('8')
   const [error, setError] = useState('')
@@ -35,11 +35,13 @@ export const CreateTaskModal: React.FC = () => {
     }
 
     const selectedProj = projects.find((p) => p.id === projectId)
-    const selectedAssignee = MOCK_USERS.find((u) => u.id === assigneeId)
+    const selectedAssignee = assigneeId
+      ? teamMembers.find((u) => u.id === assigneeId) || (assigneeId === currentUser.id ? currentUser : undefined)
+      : undefined
 
     const newTask = addTask({
-      projectId: projectId || projects[0]?.id || 'proj-1',
-      projectName: selectedProj?.name || 'Default Project',
+      projectId: projectId || projects[0]?.id || '',
+      projectName: selectedProj?.name || 'Unassigned Project',
       title: title.trim(),
       description: description.trim(),
       status: 'todo',
@@ -144,9 +146,10 @@ export const CreateTaskModal: React.FC = () => {
               onChange={(e) => setAssigneeId(e.target.value)}
               className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {MOCK_USERS.map((user) => (
+              <option value="">Unassigned</option>
+              {teamMembers.map((user) => (
                 <option key={user.id} value={user.id}>
-                  {user.name} ({user.department})
+                  {user.name}{user.department ? ` (${user.department})` : ''}
                 </option>
               ))}
             </select>

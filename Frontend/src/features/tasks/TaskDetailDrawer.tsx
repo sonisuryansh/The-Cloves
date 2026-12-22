@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
 import { useAppStore } from '@/stores/useAppStore'
 import { formatRelativeTime, formatDate } from '@/lib/dates'
-import { MOCK_USERS } from '@/mocks/mockData'
 import {
   Calendar,
   Clock,
@@ -30,6 +29,7 @@ export const TaskDetailDrawer: React.FC = () => {
     selectedTaskId,
     setSelectedTaskId,
     tasks,
+    teamMembers,
     updateTaskStatus,
     updateTask,
     deleteTask,
@@ -62,7 +62,7 @@ export const TaskDetailDrawer: React.FC = () => {
   }
 
   const handleAssigneeChange = (userId: string) => {
-    const user = MOCK_USERS.find((u) => u.id === userId)
+    const user = userId ? teamMembers.find((u) => u.id === userId) : undefined
     updateTask(task.id, { assignee: user })
     toast.success(`Reassigned to ${user?.name || 'Unassigned'}`)
   }
@@ -444,9 +444,10 @@ export const TaskDetailDrawer: React.FC = () => {
                 onChange={(e) => handleAssigneeChange(e.target.value)}
                 className="w-full h-8 px-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
               >
-                {MOCK_USERS.map((u) => (
+                <option value="">Unassigned</option>
+                {teamMembers.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name} ({u.role})
+                    {u.name}{u.role ? ` (${u.role})` : ''}
                   </option>
                 ))}
               </select>

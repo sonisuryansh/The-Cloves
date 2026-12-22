@@ -55,7 +55,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
       id: `usr-${Date.now()}`,
       name: name.trim(),
       email: email.trim(),
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=128&auto=format&fit=crop&q=80',
+      avatar: '',
       role,
       department,
       status: 'invited',
@@ -108,7 +108,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="jordan.h@thecloves.internal"
+              placeholder="name@company.com"
             />
           </div>
         </div>

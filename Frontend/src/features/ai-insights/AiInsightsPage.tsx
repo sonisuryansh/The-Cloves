@@ -46,6 +46,10 @@ export const AiInsightsPage: React.FC = () => {
   const criticalCount = aiInsights.filter((i) => i.severity === 'critical' && !i.isReviewed).length
   const highCount = aiInsights.filter((i) => i.severity === 'high' && !i.isReviewed).length
   const reviewedCount = aiInsights.filter((i) => i.isReviewed).length
+  const healthIndex =
+    projects.length === 0 && aiInsights.length === 0
+      ? null
+      : Math.max(0, Math.min(100, 100 - criticalCount * 15 - highCount * 8))
 
   return (
     <div className="space-y-6">
@@ -58,14 +62,6 @@ export const AiInsightsPage: React.FC = () => {
           </span>
         }
       />
-
-      {/* Notice Banner */}
-      <div className="flex items-start gap-3 p-4 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/40 text-xs text-indigo-900 dark:text-indigo-200">
-        <Info className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
-        <div className="leading-relaxed">
-          <span className="font-semibold">Deterministic Diagnostic Models:</span> Insights are derived from deterministic rules across task dependencies, milestone dates, and simulated plant cycle logs. All predictions represent sample analytics, not live neural network outputs.
-        </div>
-      </div>
 
       {/* Risk Health Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -117,7 +113,7 @@ export const AiInsightsPage: React.FC = () => {
               <ShieldAlert className="w-3.5 h-3.5 text-blue-500" /> Health Index
             </span>
             <div className="text-2xl font-extrabold text-blue-600 mt-1">
-              86 / 100
+              {healthIndex !== null ? `${healthIndex} / 100` : '—'}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
               Overall project schedule stability
@@ -310,15 +306,23 @@ export const AiInsightsPage: React.FC = () => {
         {filtered.length === 0 && (
           <EmptyState
             icon={<Sparkles className="w-6 h-6" />}
-            title="No insights match your active filters"
-            description="All monitored parameters are either within safe baseline tolerances or excluded by your filter criteria."
-            actionLabel="Reset Filters"
-            onAction={() => {
-              setSeverityFilter('all')
-              setCategoryFilter('all')
-              setProjectFilter('all')
-              setStatusFilter('all')
-            }}
+            title={aiInsights.length === 0 ? 'No insights generated yet' : 'No insights match your active filters'}
+            description={
+              aiInsights.length === 0
+                ? 'Connect project data or telemetry sources to generate risk insights.'
+                : 'All monitored parameters are either within safe baseline tolerances or excluded by your filter criteria.'
+            }
+            actionLabel={aiInsights.length === 0 ? undefined : 'Reset Filters'}
+            onAction={
+              aiInsights.length === 0
+                ? undefined
+                : () => {
+                    setSeverityFilter('all')
+                    setCategoryFilter('all')
+                    setProjectFilter('all')
+                    setStatusFilter('all')
+                  }
+            }
           />
         )}
       </div>

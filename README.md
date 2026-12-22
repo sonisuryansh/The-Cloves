@@ -81,14 +81,59 @@ npm run dev
 
 Visit `http://localhost:5173/` in your browser.
 
-### Test & Build
+### Test & Build (Frontend)
 
 ```bash
-# Run all automated tests (28 tests across 3 suites)
+# Run all automated tests
+cd Frontend
 npm test
 
-# Build production bundle with zero TypeScript/lint errors
+# Build production bundle
 npm run build
+```
+
+---
+
+## Backend Setup (Phase 1: Auth & Project Lock)
+
+The backend lives in `Backend/` (Node.js, Express, TypeScript, MongoDB/Mongoose, Zod, JWT, Argon2id).
+
+```bash
+# 1. Navigate to Backend directory and install dependencies
+cd Backend
+npm install
+
+# 2. Copy environment template and set strong JWT secrets + MONGODB_URI
+cp .env.example .env
+
+# 3. Seed the initial Organisation and first ADMIN account
+npm run seed
+
+# 4. Start the development server
+npm run dev
+```
+
+### Default Seeded Admin Login
+
+The seed script creates the initial organisation and **first `ADMIN` account** using values from `.env` (defaults shown below — **change `SEED_ADMIN_PASSWORD` in production**):
+
+- **Email:** `admin@thecloves.local`
+- **Password:** `ChangeMe123!`
+- **Login endpoint:** `POST http://localhost:4000/api/v1/auth/login`
+
+```bash
+curl -X POST http://localhost:4000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@thecloves.local","password":"ChangeMe123!"}'
+```
+
+### Backend Tests & Build
+
+```bash
+cd Backend
+npm run typecheck
+npm run build
+npm test   # uses mongodb-memory-server automatically
 ```
 
 ---

@@ -65,8 +65,8 @@ export const OverviewDashboard: React.FC = () => {
     setIsScanning(true)
     setTimeout(() => {
       setIsScanning(false)
-      toast.success('AI Diagnostics complete: 3 critical path factors analyzed')
-    }, 1000)
+      toast.success(`Risk scan complete: ${aiInsights.length} insight${aiInsights.length === 1 ? '' : 's'} available`)
+    }, 600)
   }
 
   return (
@@ -81,10 +81,6 @@ export const OverviewDashboard: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
               {getGreeting()}, {currentUser.name.split(' ')[0]}
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/20 text-blue-200 border border-blue-400/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Demo Sandbox • Local Mock Mode
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
             Workspace: <span className="font-semibold text-white">{currentWorkspace.name}</span> •{' '}
@@ -173,7 +169,7 @@ export const OverviewDashboard: React.FC = () => {
                 {myTasks.filter((t) => t.status === 'in_progress').length} In Progress
               </span>
               <span>•</span>
-              <span>Across 4 projects</span>
+              <span>Across {kpis.activeProjects} project{kpis.activeProjects === 1 ? '' : 's'}</span>
             </div>
           </CardContent>
         </Card>
@@ -199,10 +195,10 @@ export const OverviewDashboard: React.FC = () => {
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span className="font-medium text-amber-600 dark:text-amber-400">
-                1 on critical path
+                {myTasks.filter((t) => t.priority === 'urgent' && t.status !== 'done').length} urgent
               </span>
               <span>•</span>
-              <span>Needs prompt action</span>
+              <span>{kpis.dueSoon === 0 ? 'All clear' : 'Needs prompt action'}</span>
             </div>
           </CardContent>
         </Card>
@@ -511,6 +507,12 @@ export const OverviewDashboard: React.FC = () => {
                   </span>
                 </div>
               ))}
+
+              {activities.length === 0 && (
+                <div className="p-6 text-center text-xs text-slate-400">
+                  No recent activity recorded yet.
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -577,6 +579,12 @@ export const OverviewDashboard: React.FC = () => {
                     </div>
                   )
                 })}
+
+              {myTasks.filter((t) => t.dueDate && t.status !== 'done').length === 0 && (
+                <div className="p-6 text-center text-xs text-slate-400">
+                  No upcoming deadlines scheduled.
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -604,13 +612,11 @@ export const OverviewDashboard: React.FC = () => {
             </CardHeader>
 
             <CardContent className="p-4 space-y-3.5">
-              {/* Sample data label reminder */}
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/40 text-[11px] text-indigo-800 dark:text-indigo-200">
-                <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-indigo-500" />
-                <span>
-                  Insights are generated from deterministic rules and sample diagnostic models.
-                </span>
-              </div>
+              {aiInsights.length === 0 && (
+                <div className="py-6 text-center text-xs text-slate-400">
+                  No AI insights available yet.
+                </div>
+              )}
 
               {aiInsights.slice(0, 2).map((insight) => (
                 <div

@@ -12,19 +12,8 @@ import {
   AIInsight,
   User,
   Workspace,
-  TaskStatus,
-  ActivityEvent
+  TaskStatus
 } from '@/types'
-import {
-  INITIAL_PROJECTS,
-  INITIAL_TASKS,
-  INITIAL_PRODUCTION_ORDERS,
-  MOCK_EQUIPMENT,
-  INITIAL_AI_INSIGHTS,
-  MOCK_USERS,
-  MOCK_WORKSPACES,
-  INITIAL_ACTIVITIES
-} from '@/mocks/mockData'
 import { simulateNetworkDelay, ApiError } from './api-client'
 
 // ============================================================================
@@ -40,7 +29,7 @@ export interface IProjectService {
 }
 
 export class MockProjectService implements IProjectService {
-  private projects: Project[] = JSON.parse(JSON.stringify(INITIAL_PROJECTS))
+  private projects: Project[] = []
 
   async getProjects(): Promise<Project[]> {
     await simulateNetworkDelay()
@@ -97,7 +86,7 @@ export interface ITaskService {
 }
 
 export class MockTaskService implements ITaskService {
-  private tasks: Task[] = JSON.parse(JSON.stringify(INITIAL_TASKS))
+  private tasks: Task[] = []
 
   async getTasks(): Promise<Task[]> {
     await simulateNetworkDelay()
@@ -187,8 +176,8 @@ export interface IProductionService {
 }
 
 export class MockProductionService implements IProductionService {
-  private orders: ProductionOrder[] = JSON.parse(JSON.stringify(INITIAL_PRODUCTION_ORDERS))
-  private equipment: EquipmentUnit[] = JSON.parse(JSON.stringify(MOCK_EQUIPMENT))
+  private orders: ProductionOrder[] = []
+  private equipment: EquipmentUnit[] = []
 
   async getOrders(): Promise<ProductionOrder[]> {
     await simulateNetworkDelay()
@@ -226,7 +215,7 @@ export interface IInsightsService {
 }
 
 export class MockInsightsService implements IInsightsService {
-  private insights: AIInsight[] = JSON.parse(JSON.stringify(INITIAL_AI_INSIGHTS))
+  private insights: AIInsight[] = []
 
   async getInsights(): Promise<AIInsight[]> {
     await simulateNetworkDelay()
@@ -260,7 +249,7 @@ export interface ITeamService {
 }
 
 export class MockTeamService implements ITeamService {
-  private members: User[] = JSON.parse(JSON.stringify(MOCK_USERS))
+  private members: User[] = []
 
   async getTeamMembers(): Promise<User[]> {
     await simulateNetworkDelay()
@@ -289,7 +278,7 @@ export interface IWorkspaceService {
 }
 
 export class MockWorkspaceService implements IWorkspaceService {
-  private workspaces: Workspace[] = JSON.parse(JSON.stringify(MOCK_WORKSPACES))
+  private workspaces: Workspace[] = []
 
   async getWorkspaces(): Promise<Workspace[]> {
     await simulateNetworkDelay()
@@ -306,16 +295,25 @@ export class MockWorkspaceService implements IWorkspaceService {
 
   async exportWorkspaceData(): Promise<string> {
     await simulateNetworkDelay()
+    const [projects, tasks, productionOrders, equipment, aiInsights, teamMembers] = await Promise.all([
+      projectService.getProjects(),
+      taskService.getTasks(),
+      productionService.getOrders(),
+      productionService.getEquipment(),
+      insightsService.getInsights(),
+      teamService.getTeamMembers()
+    ])
     const dump = {
       exportedAt: new Date().toISOString(),
       platform: 'The Cloves AI Project Control & Monitoring',
       version: '1.0.0',
       workspaces: this.workspaces,
-      projects: INITIAL_PROJECTS,
-      tasks: INITIAL_TASKS,
-      productionOrders: INITIAL_PRODUCTION_ORDERS,
-      aiInsights: INITIAL_AI_INSIGHTS,
-      teamMembers: MOCK_USERS
+      projects,
+      tasks,
+      productionOrders,
+      equipment,
+      aiInsights,
+      teamMembers
     }
     return JSON.stringify(dump, null, 2)
   }
