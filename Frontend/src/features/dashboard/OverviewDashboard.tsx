@@ -17,13 +17,14 @@ import {
   CheckCircle2,
   ArrowRight,
   Plus,
-  Sparkles,
+  BrainCircuit,
   Calendar as CalendarIcon,
   Layers,
   ChevronRight,
   TrendingUp,
   Activity,
-  Check
+  Check,
+  ShieldAlert
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -61,6 +62,8 @@ export const OverviewDashboard: React.FC = () => {
   const onTrackCount = computedProjects.filter((p) => p.health === 'on-track').length
   const inProgressCount = myTasks.filter((t) => t.status === 'in_progress').length
   const urgentCount = myTasks.filter((t) => t.priority === 'urgent' && t.status !== 'done').length
+  const urgentOpenCount = tasks.filter((t) => t.priority === 'urgent' && t.status !== 'done').length
+  const unreviewedCount = aiInsights.filter((ins) => !ins.isReviewed).length
 
   useEffect(() => {
     if (!isAdmin) return
@@ -107,7 +110,9 @@ export const OverviewDashboard: React.FC = () => {
     setIsScanning(true)
     setTimeout(() => {
       setIsScanning(false)
-      toast.success(`Risk scan complete: ${aiInsights.length} insight${aiInsights.length === 1 ? '' : 's'} available`)
+      toast.success(
+        `Diagnostic scan complete: ${unreviewedCount} unreviewed risk factor${unreviewedCount === 1 ? '' : 's'} detected`
+      )
     }, 600)
   }
 
@@ -143,8 +148,8 @@ export const OverviewDashboard: React.FC = () => {
                 disabled={!hasDataForRiskScan}
                 onClick={handleRunAiScan}
                 isLoading={isScanning}
-                className="bg-white/10 text-white border-white/20 hover:bg-white/20 disabled:opacity-50"
-                leftIcon={<Sparkles className="w-3.5 h-3.5 text-blue-300" />}
+                className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white disabled:opacity-50"
+                leftIcon={<ShieldAlert className="w-3.5 h-3.5 text-blue-200" />}
               >
                 Run Risk Scan
               </Button>
@@ -235,8 +240,8 @@ export const OverviewDashboard: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span className={urgentCount === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-amber-600 dark:text-amber-400'}>
-                {urgentCount} urgent
+              <span className={urgentCount === 0 && urgentOpenCount === 0 ? 'font-medium text-slate-500 dark:text-slate-400' : 'font-medium text-amber-600 dark:text-amber-400'}>
+                {urgentOpenCount} urgent
               </span>
               <span>•</span>
               <span>{kpis.dueSoon === 0 ? 'All clear' : 'Needs prompt action'}</span>
@@ -670,7 +675,7 @@ export const OverviewDashboard: React.FC = () => {
             <CardHeader className="flex flex-row items-center justify-between pb-3 bg-gradient-to-b from-indigo-50/50 to-transparent dark:from-indigo-950/20">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <BrainCircuit className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <span>AI Insights & Risk</span>
                 </CardTitle>
                 <p className="text-xs text-slate-500 dark:text-slate-400">

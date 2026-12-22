@@ -30,8 +30,7 @@ import {
   Thermometer,
   Activity,
   Sliders,
-  Check,
-  Zap
+  Check
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -109,7 +108,7 @@ export const ProductionPage: React.FC = () => {
                   type="number"
                   value={tempThreshold}
                   onChange={(e) => setTempThreshold(Number(e.target.value))}
-                  className="w-16 h-7 px-2 border rounded bg-white dark:bg-slate-900 text-center"
+                  className="w-16 h-7 px-2 border border-input rounded bg-background text-foreground text-center"
                 />
               </div>
 
@@ -120,7 +119,7 @@ export const ProductionPage: React.FC = () => {
                   step="0.1"
                   value={vibrationThreshold}
                   onChange={(e) => setVibrationThreshold(Number(e.target.value))}
-                  className="w-16 h-7 px-2 border rounded bg-white dark:bg-slate-900 text-center"
+                  className="w-16 h-7 px-2 border border-input rounded bg-background text-foreground text-center"
                 />
               </div>
 
@@ -217,7 +216,7 @@ export const ProductionPage: React.FC = () => {
         </div>
 
         {outputChartData.length === 0 ? (
-          <div className="h-44 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+          <div className="h-44 flex items-center justify-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
             No production orders available to chart yet.
           </div>
         ) : (
@@ -225,15 +224,14 @@ export const ProductionPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={outputChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    borderColor: '#e2e8f0',
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
                     borderRadius: '8px',
-                    color: '#0f172a',
-                    boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                    color: 'hsl(var(--popover-foreground))',
                     fontSize: '12px'
                   }}
                 />

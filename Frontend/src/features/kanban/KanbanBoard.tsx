@@ -160,7 +160,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
   return (
     <div className="space-y-4">
       {/* Board Toolbar & Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-card border border-border shadow-xs">
         <div className="w-full sm:w-72">
           <SearchInput
             value={search}
@@ -170,13 +170,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground" />
             <span>Priority:</span>
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">All Priorities</option>
               <option value="urgent">Urgent</option>
@@ -186,12 +186,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ projectId }) => {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Assignee:</span>
             <select
               value={assigneeFilter}
               onChange={(e) => setAssigneeFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">Everyone</option>
               {teamMembers.map((u) => (

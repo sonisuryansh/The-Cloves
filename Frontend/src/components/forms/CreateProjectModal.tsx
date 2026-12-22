@@ -2,10 +2,11 @@ import React, { useState } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
+import { Textarea } from '@/components/ui/Textarea'
 import { useAppStore } from '@/stores/useAppStore'
 import { PROJECT_TEMPLATES } from '@/constants/templates'
-import { ProjectCategory } from '@/types'
-import { Check, ChevronRight, ChevronLeft, FolderPlus, Layers, Calendar, Sparkles } from 'lucide-react'
+import { Check, ChevronRight, ChevronLeft, FolderPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 
@@ -83,30 +84,30 @@ export const CreateProjectModal: React.FC = () => {
       }}
       title="Create New Project"
       description={`Step ${step} of 3: ${
-        step === 1 ? 'Project Details' : step === 2 ? 'Select Engineering Template' : 'Timeline & Schedule'
+        step === 1
+          ? 'Project Details'
+          : step === 2
+          ? 'Select Engineering Template'
+          : 'Timeline & Schedule'
       }`}
       maxWidth="lg"
     >
       <div className="space-y-6">
-        {/* Step Progress Pills */}
         <div className="flex items-center gap-2">
           {[1, 2, 3].map((s) => (
             <div
               key={s}
               className={`flex-1 h-1.5 rounded-full transition-colors ${
-                s <= step ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-800'
+                s <= step ? 'bg-primary' : 'bg-muted'
               }`}
             />
           ))}
         </div>
 
-        {/* STEP 1: Name and Description */}
         {step === 1 && (
           <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Project Name *
-              </label>
+            <div className="space-y-1.5">
+              <Label>Project Name *</Label>
               <Input
                 value={name}
                 onChange={(e) => {
@@ -119,27 +120,22 @@ export const CreateProjectModal: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Description / Engineering Scope
-              </label>
-              <textarea
+            <div className="space-y-1.5">
+              <Label>Description / Engineering Scope</Label>
+              <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={4}
                 placeholder="Describe project objectives, key hardware deliverables, or system scope..."
-                className="w-full p-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400 leading-relaxed"
+                className="leading-relaxed"
               />
             </div>
           </div>
         )}
 
-        {/* STEP 2: Template Selection */}
         {step === 2 && (
           <div className="space-y-3">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Select an Engineering Template or start from scratch:
-            </label>
+            <Label>Select an Engineering Template or start from scratch:</Label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto">
               {PROJECT_TEMPLATES.map((tmpl) => {
@@ -150,25 +146,25 @@ export const CreateProjectModal: React.FC = () => {
                     onClick={() => setSelectedTemplateId(tmpl.id)}
                     className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-1 ring-blue-600'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                        : 'border-border hover:border-foreground/30 bg-card'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      <span className="text-xs font-bold text-foreground">
                         {tmpl.name}
                       </span>
-                      {isSelected && <Check className="w-4 h-4 text-blue-600" />}
+                      {isSelected && <Check className="w-4 h-4 text-primary" />}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">
                       {tmpl.description}
                     </p>
                     <div className="flex items-center gap-1.5 mt-2">
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
                         {tmpl.category}
                       </span>
                       {tmpl.initialTaskTitles.length > 0 && (
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-muted-foreground">
                           +{tmpl.initialTaskTitles.length} starter tasks
                         </span>
                       )}
@@ -180,34 +176,26 @@ export const CreateProjectModal: React.FC = () => {
           </div>
         )}
 
-        {/* STEP 3: Dates & Target Milestone */}
         {step === 3 && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target Due Date
-                </label>
-                <input
+              <div className="space-y-1.5">
+                <Label>Target Due Date</Label>
+                <Input
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Primary Lead
-                </label>
+              <div className="space-y-1.5">
+                <Label>Primary Lead</Label>
                 <Input value={currentUser.name} disabled />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                First Milestone (Optional)
-              </label>
+            <div className="space-y-1.5">
+              <Label>First Milestone (Optional)</Label>
               <Input
                 value={nextMilestone}
                 onChange={(e) => setNextMilestone(e.target.value)}
@@ -217,8 +205,7 @@ export const CreateProjectModal: React.FC = () => {
           </div>
         )}
 
-        {/* Wizard Footer Navigation */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           {step > 1 ? (
             <Button
               type="button"
@@ -254,7 +241,7 @@ export const CreateProjectModal: React.FC = () => {
               type="button"
               size="sm"
               onClick={handleFinish}
-              leftIcon={<Sparkles className="w-4 h-4" />}
+              leftIcon={<FolderPlus className="w-4 h-4" />}
             >
               Initialize Project
             </Button>

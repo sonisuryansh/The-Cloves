@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import * as React from 'react'
+import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import { cn } from '@/lib/utils'
 
 export interface AvatarProps {
@@ -16,8 +17,6 @@ export const Avatar: React.FC<AvatarProps> = ({
   className,
   status
 }) => {
-  const [imageError, setImageError] = useState(false)
-
   const sizeStyles = {
     xs: 'h-6 w-6 text-[10px]',
     sm: 'h-7 w-7 text-xs',
@@ -42,7 +41,6 @@ export const Avatar: React.FC<AvatarProps> = ({
     return trimmed.substring(0, 2).toUpperCase()
   }
 
-  // Consistent background color derived from name string
   const colors = [
     'bg-blue-600 text-white',
     'bg-emerald-600 text-white',
@@ -52,38 +50,40 @@ export const Avatar: React.FC<AvatarProps> = ({
     'bg-rose-600 text-white',
     'bg-teal-600 text-white'
   ]
-  const colorIndex = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length
+  const colorIndex =
+    name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length
   const fallbackColor = colors[colorIndex]
 
   return (
     <div className="relative inline-flex shrink-0">
-      <div
+      <AvatarPrimitive.Root
         className={cn(
-          'relative flex items-center justify-center font-semibold rounded-full overflow-hidden select-none border border-slate-200/60 dark:border-slate-700/80',
+          'relative flex items-center justify-center font-semibold rounded-full overflow-hidden select-none border border-border bg-muted',
           sizeStyles[size],
-          !src || imageError ? fallbackColor : 'bg-slate-100 dark:bg-slate-800',
           className
         )}
       >
-        {src && !imageError ? (
-          <img
+        {src && (
+          <AvatarPrimitive.Image
             src={src}
             alt={name}
-            onError={() => setImageError(true)}
             className="h-full w-full object-cover"
           />
-        ) : (
-          <span>{getInitials(name)}</span>
         )}
-      </div>
+        <AvatarPrimitive.Fallback
+          className={cn('flex h-full w-full items-center justify-center font-semibold', fallbackColor)}
+        >
+          {getInitials(name)}
+        </AvatarPrimitive.Fallback>
+      </AvatarPrimitive.Root>
 
       {status && (
         <span
           className={cn(
-            'absolute bottom-0 right-0 rounded-full ring-2 ring-white dark:ring-slate-900',
+            'absolute bottom-0 right-0 rounded-full ring-2 ring-card',
             statusSize[size],
             status === 'online' && 'bg-emerald-500',
-            status === 'offline' && 'bg-slate-400',
+            status === 'offline' && 'bg-muted-foreground',
             status === 'busy' && 'bg-amber-500'
           )}
         />

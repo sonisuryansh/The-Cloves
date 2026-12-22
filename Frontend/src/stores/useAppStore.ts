@@ -35,10 +35,71 @@ const DEFAULT_USER: User = {
   permissions: []
 }
 
+export type ThemeMode = 'light' | 'dark' | 'system'
+export type AccentTheme = 'blue' | 'indigo' | 'emerald' | 'amber'
+
+const THEME_STORAGE_KEY = 'thecloves-theme-mode'
+const ACCENT_STORAGE_KEY = 'thecloves-accent'
+
+function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
+  if (mode === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    return 'light'
+  }
+  return mode
+}
+
+function applyThemeToDom(mode: ThemeMode, accent: AccentTheme): 'light' | 'dark' {
+  const resolved = resolveTheme(mode)
+  if (typeof document !== 'undefined') {
+    const root = document.documentElement
+    root.classList.toggle('dark', resolved === 'dark')
+    if (accent === 'blue') {
+      root.removeAttribute('data-accent')
+    } else {
+      root.setAttribute('data-accent', accent)
+    }
+  }
+  return resolved
+}
+
+function getInitialThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'light'
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark' || stored === 'system') {
+      return stored
+    }
+  } catch {
+    // Ignore storage read failures in restricted environments
+  }
+  return 'light'
+}
+
+function getInitialAccent(): AccentTheme {
+  if (typeof window === 'undefined') return 'blue'
+  try {
+    const stored = window.localStorage.getItem(ACCENT_STORAGE_KEY)
+    if (stored === 'blue' || stored === 'indigo' || stored === 'emerald' || stored === 'amber') {
+      return stored
+    }
+  } catch {
+    // Ignore storage read failures in restricted environments
+  }
+  return 'blue'
+}
+
 interface AppState {
   // Theme & Layout
   theme: 'light' | 'dark'
+  themeMode: ThemeMode
+  accentColor: AccentTheme
   sidebarCollapsed: boolean
+  setThemeMode: (mode: ThemeMode) => void
+  setAccentColor: (accent: AccentTheme) => void
+  syncSystemTheme: () => void
   toggleTheme: () => void
   toggleSidebar: () => void
   setSidebarCollapsed: (collapsed: boolean) => void
@@ -106,23 +167,45 @@ interface AppState {
   }
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
+export const useAppStore = create<AppState>((set, get) => {
+  const initialMode = getInitialThemeMode()
+  const initialAccent = getInitialAccent()
+  const initialResolved = applyThemeToDom(initialMode, initialAccent)
+
+  return {
   // Initial UI state
-  theme: 'light',
+  theme: initialResolved,
+  themeMode: initialMode,
+  accentColor: initialAccent,
   sidebarCollapsed: false,
+  setThemeMode: (mode: ThemeMode) => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+    } catch {
+      // Ignore storage write failures
+    }
+    const resolved = applyThemeToDom(mode, get().accentColor)
+    set({ themeMode: mode, theme: resolved })
+  },
+  setAccentColor: (accent: AccentTheme) => {
+    try {
+      window.localStorage.setItem(ACCENT_STORAGE_KEY, accent)
+    } catch {
+      // Ignore storage write failures
+    }
+    const resolved = applyThemeToDom(get().themeMode, accent)
+    set({ accentColor: accent, theme: resolved })
+  },
+  syncSystemTheme: () => {
+    const { themeMode, accentColor } = get()
+    if (themeMode === 'system') {
+      const resolved = applyThemeToDom('system', accentColor)
+      set({ theme: resolved })
+    }
+  },
   toggleTheme: () => {
-    set((state) => {
-      const nextTheme = state.theme === 'light' ? 'dark' : 'light'
-      if (typeof document !== 'undefined') {
-        const root = document.documentElement
-        if (nextTheme === 'dark') {
-          root.classList.add('dark')
-        } else {
-          root.classList.remove('dark')
-        }
-      }
-      return { theme: nextTheme }
-    })
+    const nextMode: ThemeMode = get().theme === 'light' ? 'dark' : 'light'
+    get().setThemeMode(nextMode)
   },
   toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setSidebarCollapsed: (collapsed: boolean) => set({ sidebarCollapsed: collapsed }),
@@ -550,7 +633,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         return false
       }
     }).length
-    const atRiskProjects = projects.filter((p) => p.health === 'at-risk').length
+    const atRiskProjects = get()
+      .getComputedProjects()
+      .filter((p) => p.health === 'at-risk').length
 
     return {
       activeProjects,
@@ -560,4 +645,5 @@ export const useAppStore = create<AppState>((set, get) => ({
       atRiskProjects
     }
   }
-}))
+  }
+})

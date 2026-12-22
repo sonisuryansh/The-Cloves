@@ -3,9 +3,11 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
+import { NativeSelect } from '@/components/ui/NativeSelect'
+import { Switch } from '@/components/ui/Switch'
 import { Avatar } from '@/components/ui/Avatar'
-import { Badge } from '@/components/ui/Badge'
-import { useAppStore } from '@/stores/useAppStore'
+import { useAppStore, ThemeMode, AccentTheme } from '@/stores/useAppStore'
 import { isAdminUser } from '@/lib/utils'
 import {
   getApiClientConfig,
@@ -19,7 +21,6 @@ import {
   Building2,
   Bell,
   ShieldCheck,
-  Key,
   Database,
   Download,
   RefreshCw,
@@ -28,11 +29,9 @@ import {
   AlertTriangle,
   Sliders,
   Laptop,
-  Lock,
-  Globe,
-  Radio,
-  Clock,
-  Sparkles
+  Sun,
+  Moon,
+  Monitor
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -40,7 +39,17 @@ type SettingsTab = 'profile' | 'workspace' | 'notifications' | 'appearance' | 'a
 const ADMIN_SETTINGS_TABS: SettingsTab[] = ['workspace', 'api', 'security']
 
 export const SettingsPage: React.FC = () => {
-  const { currentUser, currentWorkspace, setCurrentWorkspace, activities } = useAppStore()
+  const {
+    currentUser,
+    currentWorkspace,
+    setCurrentWorkspace,
+    teamMembers,
+    activities,
+    themeMode,
+    setThemeMode,
+    accentColor,
+    setAccentColor
+  } = useAppStore()
   const isAdmin = isAdminUser(currentUser)
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile')
@@ -67,14 +76,12 @@ export const SettingsPage: React.FC = () => {
 
   // Appearance
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable')
-  const [accentColor, setAccentColor] = useState<'blue' | 'indigo' | 'emerald' | 'amber'>('blue')
 
   // API Client Configuration State
   const [apiState, setApiState] = useState<ApiClientConfig>(getApiClientConfig())
   const [copiedKey, setCopiedKey] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
 
-  // Sync API state if changed externally
   useEffect(() => {
     setApiState(getApiClientConfig())
   }, [])
@@ -153,17 +160,17 @@ export const SettingsPage: React.FC = () => {
       />
 
       {/* Modern Navigation Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-px gap-1">
+      <div className="flex border-b border-border overflow-x-auto pb-px gap-1">
         {tabs.map((tab) => {
           const isActive = visibleTab === tab.id
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-t-lg transition-all border-b-2 whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-t-lg transition-all border-b-2 whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900'
+                  ? 'border-primary text-primary bg-primary/5'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/60'
               }`}
             >
               {tab.icon}
@@ -178,7 +185,7 @@ export const SettingsPage: React.FC = () => {
         <form onSubmit={handleSaveProfile} className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <CardTitle className="text-sm font-bold">
                 User Profile & Credentials
               </CardTitle>
             </CardHeader>
@@ -186,67 +193,57 @@ export const SettingsPage: React.FC = () => {
               <div className="flex items-center gap-4">
                 <Avatar name={currentUser.name} src={currentUser.avatar} size="lg" />
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">{profileName}</h4>
-                  <p className="text-xs text-slate-500">{currentUser.email}</p>
-                  <span className="inline-block mt-1 text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  <h4 className="text-sm font-bold text-foreground">{profileName}</h4>
+                  <p className="text-xs text-muted-foreground">{currentUser.email}</p>
+                  <span className="inline-block mt-1 text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary">
                     {profileRole}
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Full Name *
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Full Name *</Label>
                   <Input
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Corporate Email (Managed by SSO)
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Corporate Email (Managed by SSO)</Label>
                   <Input value={currentUser.email} disabled />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Role / Title
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Role / Title</Label>
                   <Input
                     value={profileRole}
                     onChange={(e) => setProfileRole(e.target.value)}
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Department
-                  </label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label>Department</Label>
+                  <NativeSelect
                     value={profileDept}
                     onChange={(e) => setProfileDept(e.target.value)}
-                    className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full"
                   >
                     <option value="Engineering">Engineering</option>
                     <option value="Software Architecture">Software Architecture</option>
                     <option value="Production Control">Production Control</option>
                     <option value="Hardware & Firmware">Hardware & Firmware</option>
                     <option value="Quality Engineering">Quality Engineering</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Local Timezone
-                  </label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label>Local Timezone</Label>
+                  <NativeSelect
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full"
                   >
                     <option value="UTC (Coordinated Universal Time)">UTC (Coordinated Universal Time)</option>
                     <option value="America/New_York (EST / UTC-5)">America/New_York (EST / UTC-5)</option>
@@ -255,22 +252,20 @@ export const SettingsPage: React.FC = () => {
                     <option value="Europe/Berlin (CET / UTC+1)">Europe/Berlin (CET / UTC+1)</option>
                     <option value="Asia/Kolkata (IST / UTC+5:30)">Asia/Kolkata (IST / UTC+5:30)</option>
                     <option value="Asia/Tokyo (JST / UTC+9)">Asia/Tokyo (JST / UTC+9)</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Interface Language
-                  </label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label>Interface Language</Label>
+                  <NativeSelect
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full"
                   >
                     <option value="en-US (English)">en-US (English)</option>
                     <option value="de-DE (Deutsch)">de-DE (Deutsch)</option>
                     <option value="ja-JP (日本語)">ja-JP (日本語)</option>
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
 
@@ -287,89 +282,77 @@ export const SettingsPage: React.FC = () => {
         <form onSubmit={handleSaveWorkspace} className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <CardTitle className="text-sm font-bold flex items-center justify-between">
                 <span>Workspace Details</span>
-                <span className="text-xs font-mono font-normal text-slate-500">
+                <span className="text-xs font-mono font-normal text-muted-foreground">
                   ID: {currentWorkspace.id}
                 </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Workspace Name
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Workspace Name</Label>
                   <Input
                     value={workspaceName}
                     onChange={(e) => setWorkspaceName(e.target.value)}
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Workspace Code
-                  </label>
+                <div className="space-y-1.5">
+                  <Label>Workspace Code</Label>
                   <Input value={currentWorkspace.code} disabled />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Primary Data Residency Region
-                  </label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label>Primary Data Residency Region</Label>
+                  <NativeSelect
                     value={workspaceRegion}
                     onChange={(e) => setWorkspaceRegion(e.target.value)}
-                    className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full"
                   >
                     <option value="us-east-1 (N. Virginia, USA)">us-east-1 (N. Virginia, USA)</option>
                     <option value="eu-central-1 (Frankfurt, EU)">eu-central-1 (Frankfurt, EU)</option>
                     <option value="ap-northeast-1 (Tokyo, Japan)">ap-northeast-1 (Tokyo, Japan)</option>
-                  </select>
+                  </NativeSelect>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Active Membership Seats
-                  </label>
-                  <Input value={`${currentWorkspace.membersCount} / 50 Allocated Seats`} disabled />
+                <div className="space-y-1.5">
+                  <Label>Active Membership Seats</Label>
+                  <Input
+                    value={`${teamMembers.length} active member${teamMembers.length === 1 ? '' : 's'}`}
+                    disabled
+                  />
                 </div>
               </div>
 
-              {/* Subscription Overview */}
-              <div className="p-4 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                    <span className="font-bold text-slate-900 dark:text-slate-100">
-                      Tier: {currentWorkspace.plan}
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
-                      Active
-                    </span>
+              {/* Workspace Plan Info (shown only when plan is populated by backend) */}
+              {currentWorkspace.plan && (
+                <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                      <span className="font-bold text-foreground">
+                        Tier: {currentWorkspace.plan}
+                      </span>
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground mt-1">
+                      Includes telemetry processing, production lines, and root cause diagnostic models.
+                    </p>
                   </div>
-                  <p className="text-slate-500 mt-1">
-                    Includes real-time telemetry processing, unlimited production lines, and AI root cause models.
-                  </p>
                 </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => toast.info('Billing tier is managed by organizational enterprise agreement.')}
-                >
-                  Manage Subscription
-                </Button>
-              </div>
+              )}
 
               {/* Data Export */}
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="pt-2 border-t border-border flex items-center justify-between">
                 <div>
-                  <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <h5 className="text-xs font-bold text-foreground">
                     Export Workspace Snapshot
                   </h5>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-muted-foreground">
                     Download full JSON repository backup including tasks, projects, telemetry logs, and users.
                   </p>
                 </div>
@@ -398,16 +381,53 @@ export const SettingsPage: React.FC = () => {
       {visibleTab === 'appearance' && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            <CardTitle className="text-sm font-bold">
               Appearance & Interface Controls
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Color Theme Mode */}
+            <div>
+              <h5 className="text-xs font-bold text-foreground mb-1">
+                Color Mode
+              </h5>
+              <p className="text-xs text-muted-foreground mb-3">
+                Choose Light, Dark, or match your operating system appearance automatically.
+              </p>
+
+              <div className="grid grid-cols-3 gap-3">
+                {(
+                  [
+                    { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
+                    { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+                    { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> }
+                  ] as { id: ThemeMode; label: string; icon: React.ReactNode }[]
+                ).map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => {
+                      setThemeMode(mode.id)
+                      toast.success(`Theme set to ${mode.label}`)
+                    }}
+                    className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-medium transition-all cursor-pointer ${
+                      themeMode === mode.id
+                        ? 'border-primary ring-2 ring-primary/20 bg-primary/10 text-primary font-semibold'
+                        : 'border-border bg-card text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    {mode.icon}
+                    <span>{mode.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Layout Density */}
-            <div className="flex items-center justify-between">
+            <div className="pt-4 border-t border-border flex items-center justify-between gap-4">
               <div>
-                <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">Layout Density</h5>
-                <p className="text-xs text-slate-500">
+                <h5 className="text-xs font-bold text-foreground">Layout Density</h5>
+                <p className="text-xs text-muted-foreground">
                   Control padding and row spacing in task lists and Kanban cards.
                 </p>
               </div>
@@ -419,10 +439,10 @@ export const SettingsPage: React.FC = () => {
                     setDensity('comfortable')
                     toast.success('Density set to Comfortable')
                   }}
-                  className={`text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
+                  className={`text-xs px-3 py-1.5 rounded-lg font-medium border transition-all cursor-pointer ${
                     density === 'comfortable'
-                      ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 font-semibold'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                      ? 'border-primary bg-primary/10 text-primary font-semibold'
+                      : 'border-border text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   Comfortable
@@ -433,10 +453,10 @@ export const SettingsPage: React.FC = () => {
                     setDensity('compact')
                     toast.success('Density set to Compact')
                   }}
-                  className={`text-xs px-3 py-1.5 rounded-lg font-medium border transition-all ${
+                  className={`text-xs px-3 py-1.5 rounded-lg font-medium border transition-all cursor-pointer ${
                     density === 'compact'
-                      ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 font-semibold'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                      ? 'border-primary bg-primary/10 text-primary font-semibold'
+                      : 'border-border text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   Compact
@@ -445,32 +465,34 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             {/* Accent Theme */}
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-              <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+            <div className="pt-4 border-t border-border">
+              <h5 className="text-xs font-bold text-foreground mb-1">
                 Accent Theme
               </h5>
-              <p className="text-xs text-slate-500 mb-3">
-                Curated palette tailored for industrial engineering and operational dashboards.
+              <p className="text-xs text-muted-foreground mb-3">
+                Curated palette applied to primary actions, active states, and focus rings.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { id: 'blue', label: 'Pulse Blue', color: 'bg-blue-600' },
-                  { id: 'indigo', label: 'Indigo Electric', color: 'bg-indigo-600' },
-                  { id: 'emerald', label: 'Industrial Mint', color: 'bg-emerald-600' },
-                  { id: 'amber', label: 'Telemetry Amber', color: 'bg-amber-600' }
-                ].map((item) => (
+                {(
+                  [
+                    { id: 'blue', label: 'Pulse Blue', color: 'bg-blue-600' },
+                    { id: 'indigo', label: 'Indigo Electric', color: 'bg-indigo-600' },
+                    { id: 'emerald', label: 'Industrial Mint', color: 'bg-emerald-600' },
+                    { id: 'amber', label: 'Telemetry Amber', color: 'bg-amber-600' }
+                  ] as { id: AccentTheme; label: string; color: string }[]
+                ).map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      setAccentColor(item.id as any)
+                      setAccentColor(item.id)
                       toast.success(`Theme accent set to ${item.label}`)
                     }}
-                    className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium transition-all ${
+                    className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium transition-all cursor-pointer ${
                       accentColor === item.id
-                        ? 'border-blue-600 ring-2 ring-blue-500/20 bg-blue-50/30 dark:bg-blue-950/20'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                        ? 'border-primary ring-2 ring-primary/20 bg-primary/10 text-foreground font-semibold'
+                        : 'border-border bg-card text-foreground hover:bg-accent'
                     }`}
                   >
                     <span className={`w-4 h-4 rounded-full ${item.color} shrink-0`} />
@@ -487,7 +509,7 @@ export const SettingsPage: React.FC = () => {
       {visibleTab === 'notifications' && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            <CardTitle className="text-sm font-bold">
               Notification Preferences & Critical Alerts
             </CardTitle>
           </CardHeader>
@@ -497,7 +519,7 @@ export const SettingsPage: React.FC = () => {
                 {
                   id: 'ai-alerts',
                   title: 'AI Anomaly & Path Delay Warnings',
-                  desc: 'Immediate dispatch when AI detects critical variance in milestone delivery dates.',
+                  desc: 'Immediate dispatch when diagnostic rules detect variance in milestone delivery dates.',
                   checked: notifyAiRisks,
                   onChange: setNotifyAiRisks
                 },
@@ -532,23 +554,22 @@ export const SettingsPage: React.FC = () => {
               ].map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors"
+                  className="flex items-center justify-between p-3.5 rounded-lg border border-border hover:bg-accent/40 transition-colors gap-4"
                 >
-                  <div className="pr-4">
-                    <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <div>
+                    <h5 className="text-xs font-bold text-foreground">
                       {item.title}
                     </h5>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</p>
                   </div>
 
-                  <input
-                    type="checkbox"
+                  <Switch
                     checked={item.checked}
-                    onChange={(e) => {
-                      item.onChange(e.target.checked)
+                    onCheckedChange={(checked) => {
+                      item.onChange(checked)
                       toast.success('Notification preference saved')
                     }}
-                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 cursor-pointer mt-1"
+                    aria-label={item.title}
                   />
                 </div>
               ))}
@@ -557,14 +578,14 @@ export const SettingsPage: React.FC = () => {
         </Card>
       )}
 
-      {/* TAB 5: Centralized API & Service Configuration (Phase 12 Architecture) */}
+      {/* TAB 5: Centralized API & Service Configuration */}
       {isAdmin && visibleTab === 'api' && (
         <div className="space-y-6">
           <Card>
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                  <Database className="w-4 h-4 text-blue-600" />
+                <CardTitle className="text-sm font-bold flex items-center gap-2">
+                  <Database className="w-4 h-4 text-primary" />
                   <span>Centralized API & Service Layer Configuration</span>
                 </CardTitle>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 flex items-center gap-1.5 w-fit">
@@ -574,40 +595,36 @@ export const SettingsPage: React.FC = () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-5 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-1">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
+              <div className="p-3.5 rounded-xl bg-muted/50 border border-border space-y-1">
+                <span className="font-semibold text-foreground">
                   Architectural Separation:
                 </span>
-                <p className="text-slate-500 leading-relaxed">
+                <p className="text-muted-foreground leading-relaxed">
                   The Cloves features access data through strongly-typed repository contracts (
-                  <code className="text-blue-600 font-mono">IProjectService</code>,{' '}
-                  <code className="text-blue-600 font-mono">ITaskService</code>,{' '}
-                  <code className="text-blue-600 font-mono">IProductionService</code>). Switching to a live backend requires only updating the configuration below without touching any UI code.
+                  <code className="text-primary font-mono">IProjectService</code>,{' '}
+                  <code className="text-primary font-mono">ITaskService</code>,{' '}
+                  <code className="text-primary font-mono">IProductionService</code>). Switching to a live backend requires only updating the configuration below without touching any UI code.
                 </p>
               </div>
 
               {/* Mode Selection */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Data Connection Mode
-                </label>
+              <div className="space-y-2">
+                <Label>Data Connection Mode</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => handleUpdateApiConfig({ mode: 'mock' })}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       apiState.mode === 'mock'
-                        ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 ring-1 ring-blue-500'
-                        : 'border-slate-200 dark:border-slate-700'
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                        : 'border-border bg-card hover:bg-accent'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
-                        Mock Repositories
-                      </span>
-                      {apiState.mode === 'mock' && <Check className="w-4 h-4 text-blue-600" />}
+                      <span className="font-bold text-foreground">Mock Repositories</span>
+                      {apiState.mode === 'mock' && <Check className="w-4 h-4 text-primary" />}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-muted-foreground mt-1">
                       Local in-memory datasets with full CRUD simulation.
                     </p>
                   </button>
@@ -615,19 +632,17 @@ export const SettingsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleUpdateApiConfig({ mode: 'live' })}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       apiState.mode === 'live'
-                        ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 ring-1 ring-blue-500'
-                        : 'border-slate-200 dark:border-slate-700'
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                        : 'border-border bg-card hover:bg-accent'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
-                        Live Remote Backend
-                      </span>
-                      {apiState.mode === 'live' && <Check className="w-4 h-4 text-blue-600" />}
+                      <span className="font-bold text-foreground">Live Remote Backend</span>
+                      {apiState.mode === 'live' && <Check className="w-4 h-4 text-primary" />}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-muted-foreground mt-1">
                       Connect to real REST API gateway with OAuth or Bearer token.
                     </p>
                   </button>
@@ -635,10 +650,8 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               {/* API Base URL */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  API Gateway Base URL
-                </label>
+              <div className="space-y-1.5">
+                <Label>API Gateway Base URL</Label>
                 <div className="flex gap-2">
                   <Input
                     value={apiState.baseUrl}
@@ -660,14 +673,12 @@ export const SettingsPage: React.FC = () => {
               {/* Simulated Latency Slider */}
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Simulated Network Latency (Mock Pipeline)
-                  </label>
-                  <span className="font-mono font-bold text-blue-600">
+                  <Label>Simulated Network Latency (Mock Pipeline)</Label>
+                  <span className="font-mono font-bold text-primary">
                     {apiState.mockLatencyMs} ms
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mb-2">
+                <p className="text-[11px] text-muted-foreground mb-2">
                   Add artificial delay to test asynchronous loading skeletons and user experience under realistic network conditions.
                 </p>
                 <div className="grid grid-cols-4 gap-2">
@@ -676,10 +687,10 @@ export const SettingsPage: React.FC = () => {
                       key={ms}
                       type="button"
                       onClick={() => handleUpdateApiConfig({ mockLatencyMs: ms })}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all ${
+                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         apiState.mockLatencyMs === ms
-                          ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-border text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {ms === 0 ? '0ms (Instant)' : `${ms}ms`}
@@ -689,30 +700,27 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               {/* Error Simulation Toggle */}
-              <div className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 flex items-center justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-200">
-                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <span>Error Simulation Toggle (Resilience Testing)</span>
                   </div>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
+                  <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
                     Forces simulated network faults (HTTP 503) to test ErrorState fallbacks and retry buttons.
                   </p>
                 </div>
 
-                <input
-                  type="checkbox"
+                <Switch
                   checked={apiState.simulateErrors}
-                  onChange={(e) => handleUpdateApiConfig({ simulateErrors: e.target.checked })}
-                  className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300 cursor-pointer"
+                  onCheckedChange={(checked) => handleUpdateApiConfig({ simulateErrors: checked })}
+                  aria-label="Simulate network errors"
                 />
               </div>
 
               {/* API Token Preview */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Active Client Authorization Key
-                </label>
+              <div className="space-y-1.5">
+                <Label>Active Client Authorization Key</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     value={apiState.apiKey || ''}
@@ -724,7 +732,13 @@ export const SettingsPage: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={handleCopyKey}
-                    leftIcon={copiedKey ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    leftIcon={
+                      copiedKey ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )
+                    }
                   >
                     {copiedKey ? 'Copied' : 'Copy'}
                   </Button>
@@ -740,21 +754,21 @@ export const SettingsPage: React.FC = () => {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <CardTitle className="text-sm font-bold">
                 Security & Authentication Controls
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5 text-xs">
-              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between p-3.5 rounded-xl border border-border">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-slate-800 dark:text-slate-200">
+                    <h5 className="font-bold text-foreground">
                       Two-Factor Authentication (2FA)
                     </h5>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-muted-foreground">
                       Mandatory hardware security key or TOTP token required for plant telemetry overrides.
                     </p>
                   </div>
@@ -764,37 +778,35 @@ export const SettingsPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Active Sessions */}
               <div className="space-y-2">
-                <h5 className="font-bold text-slate-800 dark:text-slate-200">
+                <h5 className="font-bold text-foreground">
                   Active Workspace Sessions
                 </h5>
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center text-[11px] text-slate-400">
+                <div className="border border-border rounded-xl p-4 text-center text-[11px] text-muted-foreground">
                   No remote sessions recorded. Connect a backend authentication provider to track active sessions.
                 </div>
               </div>
 
-              {/* Recent Security Audit Log */}
               <div className="space-y-2">
-                <h5 className="font-bold text-slate-800 dark:text-slate-200">
+                <h5 className="font-bold text-foreground">
                   Security Audit Events
                 </h5>
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-[11px]">
+                <div className="border border-border rounded-xl overflow-hidden divide-y divide-border text-[11px]">
                   {activities.length === 0 ? (
-                    <div className="p-4 text-center text-slate-400">
+                    <div className="p-4 text-center text-muted-foreground">
                       No audit events recorded yet.
                     </div>
                   ) : (
                     activities.slice(0, 10).map((evt) => (
                       <div key={evt.id} className="p-2.5 flex items-center justify-between">
                         <div>
-                          <span className="font-semibold text-slate-800 dark:text-slate-200 block">
+                          <span className="font-semibold text-foreground block">
                             {evt.action} {evt.targetTitle}
                           </span>
-                          <span className="text-slate-500">{evt.user.email || evt.user.name}</span>
+                          <span className="text-muted-foreground">{evt.user.email || evt.user.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="font-mono text-slate-400 block">
+                          <span className="font-mono text-muted-foreground block">
                             {new Date(evt.timestamp).toLocaleString()}
                           </span>
                         </div>

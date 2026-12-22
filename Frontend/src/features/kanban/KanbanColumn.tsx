@@ -61,10 +61,10 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
     <div
       ref={setNodeRef}
       className={cn(
-        'flex flex-col flex-1 min-w-[280px] max-w-[340px] rounded-xl bg-slate-100/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800/80 p-3 transition-colors',
+        'flex flex-col flex-1 min-w-[280px] max-w-[340px] rounded-xl bg-muted/50 border border-border p-3 transition-colors',
         'border-t-3',
         columnHeaders[id],
-        isOver && 'ring-2 ring-blue-500/40 bg-blue-50/30 dark:bg-blue-950/20'
+        isOver && 'ring-2 ring-primary/40 bg-primary/5'
       )}
     >
       {/* Column Header */}
@@ -90,14 +90,14 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
 
       {/* Inline Quick Task Creator */}
       {isAdding && (
-        <form onSubmit={handleQuickSubmit} className="mb-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-500 shadow-sm animate-in fade-in-0 duration-150">
+        <form onSubmit={handleQuickSubmit} className="mb-3 p-2.5 rounded-xl bg-card border border-primary shadow-sm">
           <input
             type="text"
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
             placeholder="What needs to be done?"
             autoFocus
-            className="w-full text-xs bg-transparent border-none outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+            className="w-full text-xs bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground"
           />
           <div className="flex items-center justify-end gap-1.5 mt-2">
             <button

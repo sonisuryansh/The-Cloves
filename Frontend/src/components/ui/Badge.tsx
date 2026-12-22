@@ -1,16 +1,34 @@
-import React from 'react'
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 import { TaskPriority, TaskStatus, ProjectHealth } from '@/types'
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?:
-    | 'default'
-    | 'secondary'
-    | 'outline'
-    | 'success'
-    | 'warning'
-    | 'destructive'
-    | 'neutral'
+const badgeVariants = cva(
+  'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md border transition-colors',
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary/10 text-primary border-primary/20 dark:bg-primary/15 dark:border-primary/30',
+        secondary: 'bg-secondary text-secondary-foreground border-border',
+        outline: 'border-border bg-transparent text-foreground',
+        success:
+          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80',
+        warning:
+          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80',
+        destructive:
+          'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/80',
+        neutral: 'bg-muted text-muted-foreground border-border'
+      }
+    },
+    defaultVariants: {
+      variant: 'default'
+    }
+  }
+)
+
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof badgeVariants> {
   priority?: TaskPriority
   status?: TaskStatus
   health?: ProjectHealth
@@ -27,84 +45,69 @@ export const Badge: React.FC<BadgeProps> = ({
   children,
   ...props
 }) => {
-  let resolvedClass = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+  let resolvedClass = ''
   let label = children
 
   if (priority) {
     switch (priority) {
       case 'urgent':
-        resolvedClass = 'bg-red-100 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800'
+        resolvedClass =
+          'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/80'
         label = label || 'Urgent'
         break
       case 'high':
-        resolvedClass = 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+        resolvedClass =
+          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80'
         label = label || 'High'
         break
       case 'medium':
-        resolvedClass = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800'
+        resolvedClass =
+          'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/80'
         label = label || 'Medium'
         break
       case 'low':
-        resolvedClass = 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+        resolvedClass = 'bg-muted text-muted-foreground border-border'
         label = label || 'Low'
         break
     }
   } else if (status) {
     switch (status) {
       case 'todo':
-        resolvedClass = 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300'
+        resolvedClass = 'bg-muted text-muted-foreground border-border'
         label = label || 'To Do'
         break
       case 'in_progress':
-        resolvedClass = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300'
+        resolvedClass =
+          'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/80'
         label = label || 'In Progress'
         break
       case 'in_review':
-        resolvedClass = 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300'
+        resolvedClass =
+          'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/80'
         label = label || 'In Review'
         break
       case 'done':
-        resolvedClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
+        resolvedClass =
+          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80'
         label = label || 'Done'
         break
     }
   } else if (health) {
     switch (health) {
       case 'on-track':
-        resolvedClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
+        resolvedClass =
+          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80'
         label = label || 'On Track'
         break
       case 'needs-review':
-        resolvedClass = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'
+        resolvedClass =
+          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80'
         label = label || 'Needs Review'
         break
       case 'at-risk':
-        resolvedClass = 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300'
+        resolvedClass =
+          'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/80'
         label = label || 'At Risk'
-        break
-    }
-  } else {
-    switch (variant) {
-      case 'default':
-        resolvedClass = 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300'
-        break
-      case 'secondary':
-        resolvedClass = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-        break
-      case 'outline':
-        resolvedClass = 'border border-slate-300 bg-transparent text-slate-700 dark:border-slate-700 dark:text-slate-300'
-        break
-      case 'success':
-        resolvedClass = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300'
-        break
-      case 'warning':
-        resolvedClass = 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'
-        break
-      case 'destructive':
-        resolvedClass = 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300'
-        break
-      case 'neutral':
-        resolvedClass = 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
         break
     }
   }
@@ -112,7 +115,9 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md border',
+        resolvedClass
+          ? 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md border transition-colors'
+          : badgeVariants({ variant }),
         resolvedClass,
         className
       )}
@@ -123,3 +128,5 @@ export const Badge: React.FC<BadgeProps> = ({
     </span>
   )
 }
+
+export { badgeVariants }

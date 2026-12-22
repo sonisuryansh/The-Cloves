@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
+import * as React from 'react'
+import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { cn } from '@/lib/utils'
 
 export interface DropdownMenuItem {
@@ -24,71 +25,54 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
   align = 'right',
   className
 }) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [isOpen])
-
   return (
-    <div className="relative inline-block text-left" ref={menuRef}>
-      <div onClick={() => setIsOpen(!isOpen)} className="cursor-pointer">
-        {trigger}
-      </div>
+    <DropdownMenuPrimitive.Root>
+      <DropdownMenuPrimitive.Trigger asChild>
+        <div className="inline-flex cursor-pointer">{trigger}</div>
+      </DropdownMenuPrimitive.Trigger>
 
-      {isOpen && (
-        <div
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content
+          align={align === 'right' ? 'end' : 'start'}
+          sideOffset={6}
           className={cn(
-            'absolute z-50 mt-1.5 w-52 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1 text-sm focus:outline-none animate-in fade-in-0 zoom-in-95',
-            align === 'right' ? 'right-0' : 'left-0',
+            'z-50 w-52 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl py-1 text-sm focus:outline-none',
             className
           )}
         >
           {items.map((item, index) => {
             if (item.divider) {
               return (
-                <div
+                <DropdownMenuPrimitive.Separator
                   key={`div-${index}`}
-                  className="my-1 border-t border-slate-100 dark:border-slate-800"
+                  className="my-1 h-px bg-border"
                 />
               )
             }
             return (
-              <button
+              <DropdownMenuPrimitive.Item
                 key={index}
                 disabled={item.disabled}
                 title={item.title}
-                onClick={() => {
+                onSelect={() => {
                   if (item.disabled) return
                   if (item.onClick) item.onClick()
-                  setIsOpen(false)
                 }}
                 className={cn(
-                  'w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors text-xs font-medium',
+                  'w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors text-xs font-medium outline-none cursor-pointer',
                   item.destructive
-                    ? 'text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800',
-                  item.disabled && 'opacity-50 cursor-not-allowed'
+                    ? 'text-destructive hover:bg-destructive/10 focus:bg-destructive/10'
+                    : 'text-popover-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
+                  item.disabled && 'opacity-50 pointer-events-none'
                 )}
               >
-                {item.icon && <span className="text-slate-400 shrink-0">{item.icon}</span>}
+                {item.icon && <span className="text-muted-foreground shrink-0">{item.icon}</span>}
                 <span className="flex-1">{item.label}</span>
-              </button>
+              </DropdownMenuPrimitive.Item>
             )
           })}
-        </div>
-      )}
-    </div>
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPrimitive.Root>
   )
 }

@@ -1,4 +1,5 @@
-import React from 'react'
+import * as React from 'react'
+import * as ProgressPrimitive from '@radix-ui/react-progress'
 import { cn } from '@/lib/utils'
 
 export interface ProgressBarProps {
@@ -25,7 +26,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     if (percentage >= 80) barColor = 'bg-emerald-500'
     else if (percentage >= 40) barColor = 'bg-blue-600'
     else if (percentage > 0) barColor = 'bg-amber-500'
-    else barColor = 'bg-slate-300 dark:bg-slate-700'
+    else barColor = 'bg-muted-foreground/30'
   } else if (variant === 'success') {
     barColor = 'bg-emerald-500'
   } else if (variant === 'warning') {
@@ -43,22 +44,24 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   return (
     <div className={cn('w-full', className)}>
       {showLabel && (
-        <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 mb-1">
+        <div className="flex justify-between items-center text-xs text-muted-foreground mb-1">
           <span>Progress</span>
-          <span className="font-semibold text-slate-700 dark:text-slate-200">{percentage}%</span>
+          <span className="font-semibold text-foreground">{percentage}%</span>
         </div>
       )}
-      <div
+      <ProgressPrimitive.Root
+        value={percentage}
+        max={100}
         className={cn(
-          'w-full rounded-full bg-slate-100 overflow-hidden dark:bg-slate-800',
+          'relative w-full rounded-full bg-muted overflow-hidden',
           heightStyles[size]
         )}
       >
-        <div
+        <ProgressPrimitive.Indicator
           className={cn('h-full transition-all duration-300 rounded-full', barColor)}
           style={{ width: `${percentage}%` }}
         />
-      </div>
+      </ProgressPrimitive.Root>
     </div>
   )
 }

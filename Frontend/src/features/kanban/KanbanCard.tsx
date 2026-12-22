@@ -42,10 +42,10 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ task, onClick, isOverlay
   const cardContent = (
     <div
       className={cn(
-        'group relative flex flex-col p-3.5 rounded-xl border bg-white dark:bg-slate-900 transition-all select-none',
-        'border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm cursor-pointer',
-        isDragging && 'border-blue-500 ring-2 ring-blue-500/20 shadow-md',
-        isOverlay && 'shadow-xl border-blue-500 ring-2 ring-blue-500/30 rotate-1 cursor-grabbing'
+        'group relative flex flex-col p-3.5 rounded-xl border bg-card text-card-foreground transition-all select-none',
+        'border-border shadow-xs hover:border-foreground/25 hover:shadow-sm cursor-pointer',
+        isDragging && 'border-primary ring-2 ring-primary/20 shadow-md',
+        isOverlay && 'shadow-xl border-primary ring-2 ring-primary/30 rotate-1 cursor-grabbing'
       )}
       onClick={onClick}
     >

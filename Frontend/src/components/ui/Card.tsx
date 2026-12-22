@@ -1,4 +1,4 @@
-import React from 'react'
+import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
@@ -6,7 +6,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       className={cn(
-        'rounded-xl border border-slate-200/80 bg-white text-slate-900 shadow-sm transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100',
+        'rounded-xl border border-border bg-card text-card-foreground shadow-xs transition-colors duration-150',
         className
       )}
       {...props}
@@ -30,7 +30,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-base font-semibold leading-none tracking-tight text-slate-900 dark:text-slate-100', className)}
+      className={cn('text-base font-semibold leading-none tracking-tight text-card-foreground', className)}
       {...props}
     />
   )
@@ -41,7 +41,7 @@ export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTML
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn('text-xs text-slate-500 dark:text-slate-400 mt-1', className)}
+      className={cn('text-xs text-muted-foreground mt-1', className)}
       {...props}
     />
   )
@@ -59,7 +59,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center p-5 pt-0 border-t border-slate-100 dark:border-slate-800/80 mt-auto', className)}
+      className={cn('flex items-center p-5 pt-4 border-t border-border mt-auto', className)}
       {...props}
     />
   )

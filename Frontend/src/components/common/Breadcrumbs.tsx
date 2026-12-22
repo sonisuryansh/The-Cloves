@@ -13,10 +13,10 @@ export interface BreadcrumbsProps {
 
 export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
   return (
-    <nav className="flex items-center text-xs text-slate-500 dark:text-slate-400 space-x-1.5 overflow-hidden">
+    <nav className="flex items-center text-xs text-muted-foreground space-x-1.5 overflow-hidden">
       <Link
         to="/"
-        className="flex items-center hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+        className="flex items-center hover:text-foreground transition-colors"
       >
         <Home className="w-3.5 h-3.5" />
       </Link>
@@ -25,16 +25,16 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
         const isLast = idx === items.length - 1
         return (
           <React.Fragment key={idx}>
-            <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3 h-3 text-muted-foreground/70 shrink-0" />
             {item.href && !isLast ? (
               <Link
                 to={item.href}
-                className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors truncate max-w-[140px]"
+                className="hover:text-foreground transition-colors truncate max-w-[140px]"
               >
                 {item.label}
               </Link>
             ) : (
-              <span className={`truncate max-w-[160px] ${isLast ? 'font-medium text-slate-800 dark:text-slate-200' : ''}`}>
+              <span className={`truncate max-w-[160px] ${isLast ? 'font-medium text-foreground' : ''}`}>
                 {item.label}
               </span>
             )}

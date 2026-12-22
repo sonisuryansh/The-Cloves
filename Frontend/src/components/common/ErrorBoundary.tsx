@@ -59,10 +59,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-base font-bold text-foreground">
                 Application Rendering Interruption
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 A runtime exception occurred in The Cloves UI tree. No workspace or production data was lost.
               </p>
             </div>

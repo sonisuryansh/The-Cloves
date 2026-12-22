@@ -47,13 +47,13 @@ export const TasksPage: React.FC = () => {
         actions={
           <div className="flex items-center gap-2.5">
             {/* View Mode Switcher */}
-            <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <div className="flex items-center p-0.5 rounded-lg border border-border bg-muted">
               <button
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
+                className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="List View"
               >
@@ -61,10 +61,10 @@ export const TasksPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setViewMode('board')}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
+                className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                   viewMode === 'board'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Kanban Board View"
               >
@@ -88,7 +88,7 @@ export const TasksPage: React.FC = () => {
       ) : (
         <>
           {/* Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs">
             <div className="w-full sm:w-72">
               <SearchInput
                 value={search}
@@ -98,13 +98,13 @@ export const TasksPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Filter className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>Status:</span>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+                  className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="all">All Statuses</option>
                   <option value="todo">To Do</option>
@@ -114,12 +114,12 @@ export const TasksPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span>Priority:</span>
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+                  className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="all">All Priorities</option>
                   <option value="urgent">Urgent</option>
@@ -132,7 +132,7 @@ export const TasksPage: React.FC = () => {
           </div>
 
           {/* Task List Table */}
-          <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+          <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {filteredTasks.map((task) => {
                 const isCompleted = task.status === 'done'

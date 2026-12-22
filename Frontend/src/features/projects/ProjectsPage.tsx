@@ -61,7 +61,7 @@ export const ProjectsPage: React.FC = () => {
       />
 
       {/* Filter and View Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs">
         <div className="w-full sm:w-72">
           <SearchInput
             value={search}
@@ -71,12 +71,12 @@ export const ProjectsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Category:</span>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">All Categories</option>
               <option value="Software">Software</option>
@@ -86,13 +86,13 @@ export const ProjectsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
             <span>Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'name' | 'deadline' | 'progress')}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="name">Name</option>
               <option value="deadline">Target Deadline</option>
@@ -101,13 +101,13 @@ export const ProjectsPage: React.FC = () => {
           </div>
 
           {/* Grid vs List View Toggle */}
-          <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          <div className="flex items-center p-0.5 rounded-lg border border-border bg-muted">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-md text-xs transition-colors ${
+              className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'bg-card text-primary shadow-xs font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
               title="Grid View"
             >
@@ -115,10 +115,10 @@ export const ProjectsPage: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-md text-xs transition-colors ${
+              className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                 viewMode === 'list'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'bg-card text-primary shadow-xs font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
               title="List View"
             >
@@ -135,7 +135,7 @@ export const ProjectsPage: React.FC = () => {
             <div
               key={project.id}
               onClick={() => navigate(`/projects/${project.id}`)}
-              className="p-6 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm transition-all cursor-pointer group"
+              className="p-6 rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col justify-between hover:border-foreground/25 hover:shadow-sm transition-all cursor-pointer group"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

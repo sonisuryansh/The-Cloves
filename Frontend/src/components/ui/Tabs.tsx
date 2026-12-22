@@ -1,4 +1,4 @@
-import React from 'react'
+import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export interface TabItem {
@@ -26,8 +26,9 @@ export const Tabs: React.FC<TabsProps> = ({
   if (variant === 'pills') {
     return (
       <div
+        role="tablist"
         className={cn(
-          'inline-flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg gap-1 border border-slate-200/50 dark:border-slate-800',
+          'inline-flex p-1 bg-muted rounded-lg gap-1 border border-border',
           className
         )}
       >
@@ -36,12 +37,15 @@ export const Tabs: React.FC<TabsProps> = ({
           return (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onChange(tab.id)}
               className={cn(
-                'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-150',
+                'inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-150 cursor-pointer',
                 isActive
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  ? 'bg-card text-foreground shadow-xs font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -51,8 +55,8 @@ export const Tabs: React.FC<TabsProps> = ({
                   className={cn(
                     'px-1.5 py-0.2 rounded-full text-[10px] font-semibold',
                     isActive
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                      : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
+                      ? 'bg-primary/15 text-primary'
+                      : 'bg-background/70 text-muted-foreground'
                   )}
                 >
                   {tab.badge}
@@ -66,19 +70,22 @@ export const Tabs: React.FC<TabsProps> = ({
   }
 
   return (
-    <div className={cn('border-b border-slate-200 dark:border-slate-800', className)}>
-      <nav className="flex space-x-6" aria-label="Tabs">
+    <div className={cn('border-b border-border', className)}>
+      <nav className="flex space-x-6 overflow-x-auto" aria-label="Tabs" role="tablist">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab
           return (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onChange(tab.id)}
               className={cn(
-                'inline-flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-xs transition-colors duration-150 relative -mb-px',
+                'inline-flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-xs transition-colors duration-150 relative -mb-px whitespace-nowrap cursor-pointer',
                 isActive
-                  ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400 font-semibold'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'border-primary text-primary font-semibold'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               )}
             >
               {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -88,8 +95,8 @@ export const Tabs: React.FC<TabsProps> = ({
                   className={cn(
                     'ml-1 px-1.5 py-0.2 rounded-full text-[10px]',
                     isActive
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      ? 'bg-primary/15 text-primary'
+                      : 'bg-muted text-muted-foreground'
                   )}
                 >
                   {tab.badge}

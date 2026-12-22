@@ -176,7 +176,7 @@ export const TaskDetailDrawer: React.FC = () => {
                     value={titleDraft}
                     onChange={(e) => setTitleDraft(e.target.value)}
                     autoFocus
-                    className="flex-1 text-base font-bold bg-white dark:bg-slate-900 border border-blue-500 rounded px-2 py-1 outline-none"
+                    className="flex-1 text-base font-bold bg-background border border-ring rounded px-2 py-1 text-foreground outline-none"
                   />
                   <Button size="xs" onClick={handleSaveTitle}>
                     Save
@@ -211,7 +211,7 @@ export const TaskDetailDrawer: React.FC = () => {
                     onChange={(e) => setDescDraft(e.target.value)}
                     rows={3}
                     autoFocus
-                    className="w-full text-xs p-2.5 rounded-lg border border-blue-500 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 outline-none"
+                    className="w-full text-xs p-2.5 rounded-lg border border-ring bg-background text-foreground outline-none"
                   />
                   <div className="flex gap-2">
                     <Button size="xs" onClick={handleSaveDesc}>
@@ -287,7 +287,7 @@ export const TaskDetailDrawer: React.FC = () => {
                     value={newSubtaskTitle}
                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
                     placeholder="Add a checklist item..."
-                    className="flex-1 h-8 px-2.5 text-xs bg-transparent border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="flex-1 h-8 px-2.5 text-xs bg-background border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   />
                   <Button size="xs" variant="outline" type="submit" leftIcon={<Plus className="w-3 h-3" />}>
                     Add
@@ -388,7 +388,7 @@ export const TaskDetailDrawer: React.FC = () => {
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
                     placeholder="Write a comment or engineering update..."
-                    className="flex-1 h-8 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="flex-1 h-8 px-3 text-xs bg-background border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   <Button size="xs" type="submit" leftIcon={<Send className="w-3 h-3" />}>
                     Send
@@ -399,16 +399,16 @@ export const TaskDetailDrawer: React.FC = () => {
           </div>
 
           {/* Sidebar Properties (1 col) */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-4 text-xs h-fit">
+          <div className="p-4 rounded-xl bg-muted/50 border border-border space-y-4 text-xs h-fit">
             {/* Status Selector */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+              <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Status
               </label>
               <select
                 value={task.status}
                 onChange={(e) => handleStatusChange(e.target.value as TaskStatus)}
-                className="w-full h-8 px-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-8 px-2.5 text-xs bg-background border border-input rounded-lg font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="todo">To Do</option>
                 <option value="in_progress">In Progress</option>
@@ -419,13 +419,13 @@ export const TaskDetailDrawer: React.FC = () => {
 
             {/* Priority Selector */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+              <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Priority
               </label>
               <select
                 value={task.priority}
                 onChange={(e) => handlePriorityChange(e.target.value as TaskPriority)}
-                className="w-full h-8 px-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-8 px-2.5 text-xs bg-background border border-input rounded-lg font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -436,13 +436,13 @@ export const TaskDetailDrawer: React.FC = () => {
 
             {/* Assignee Reassignment */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+              <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Assignee
               </label>
               <select
                 value={task.assignee?.id || ''}
                 onChange={(e) => handleAssigneeChange(e.target.value)}
-                className="w-full h-8 px-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+                className="w-full h-8 px-2.5 text-xs bg-background border border-input rounded-lg font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring mb-2"
               >
                 <option value="">Unassigned</option>
                 {teamMembers.map((u) => (
@@ -455,14 +455,14 @@ export const TaskDetailDrawer: React.FC = () => {
 
             {/* Due Date Editable */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+              <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Due Date
               </label>
               <input
                 type="date"
                 value={task.dueDate || ''}
                 onChange={(e) => handleDueDateChange(e.target.value)}
-                className="w-full h-8 px-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-8 px-2 text-xs bg-background border border-input rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
 

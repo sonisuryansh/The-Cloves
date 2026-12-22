@@ -18,7 +18,6 @@ import {
   FolderGit2,
   Layers,
   Plus,
-  Sparkles,
   Upload,
   Download,
   AlertTriangle,

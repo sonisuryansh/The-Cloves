@@ -65,33 +65,33 @@ export const CalendarPage: React.FC = () => {
         actions={
           <div className="flex items-center gap-2.5">
             {/* View Mode Toggle */}
-            <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <div className="flex items-center p-0.5 rounded-lg border border-border bg-muted">
               <button
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === 'month'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Month
               </button>
               <button
                 onClick={() => setViewMode('week')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === 'week'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Week
               </button>
               <button
                 onClick={() => setViewMode('timeline')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === 'timeline'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Timeline (Gantt)
@@ -110,13 +110,13 @@ export const CalendarPage: React.FC = () => {
       />
 
       {/* Calendar Controls & Project Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <Button size="icon" variant="outline" className="h-8 w-8">
               <ChevronLeft className="w-4 h-4" />
             </Button>
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 px-2 min-w-[130px] text-center">
+            <span className="text-sm font-bold text-foreground px-2 min-w-[130px] text-center">
               {viewMode === 'week' ? 'Oct 11 – 17, 2026' : 'October 2026'}
             </span>
             <Button size="icon" variant="outline" className="h-8 w-8">
@@ -131,11 +131,11 @@ export const CalendarPage: React.FC = () => {
 
         {/* Project Filter */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">Project:</span>
+          <span className="text-xs text-muted-foreground">Project:</span>
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="h-8 px-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+            className="h-8 px-2.5 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="all">All Active Initiatives</option>
             {projects.map((p) => (
@@ -149,7 +149,7 @@ export const CalendarPage: React.FC = () => {
 
       {/* ================= 1. MONTH VIEW ================= */}
       {viewMode === 'month' && (
-        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+        <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
           {/* Weekday Labels */}
           <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 text-center py-2.5 bg-slate-50/70 dark:bg-slate-800/50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <span>Sun</span>

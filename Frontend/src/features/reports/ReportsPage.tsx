@@ -44,13 +44,14 @@ export const ReportsPage: React.FC = () => {
   }).length
 
   const completionRate = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100)
-  const totalEstimatedHours = tasks.reduce((sum, t) => sum + (t.estimatedHours || 0), 0)
+  const totalEstimatedHours = tasks.reduce((acc, t) => acc + (t.estimatedHours || 0), 0)
+  const qualityScoredOrders = productionOrders.filter((o) => typeof o.batchQualityScore === 'number')
   const avgYield =
-    productionOrders.length === 0
+    qualityScoredOrders.length === 0
       ? null
       : (
-          productionOrders.reduce((sum, o) => sum + (o.batchQualityScore ?? 0), 0) /
-          productionOrders.length
+          qualityScoredOrders.reduce((acc, o) => acc + (o.batchQualityScore || 0), 0) /
+          qualityScoredOrders.length
         ).toFixed(1)
 
   // Derive completion trend from real tasks grouped by project (empty when no projects/tasks exist)
@@ -80,33 +81,33 @@ export const ReportsPage: React.FC = () => {
         description="Delivery velocity, milestone burnup, team workload distribution, and plant performance."
         actions={
           <div className="flex items-center gap-2">
-            <div className="flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <div className="flex items-center p-0.5 rounded-lg border border-border bg-muted text-xs">
               <button
                 onClick={() => setDateRange('7d')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                   dateRange === '7d'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 7 Days
               </button>
               <button
                 onClick={() => setDateRange('30d')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                   dateRange === '30d'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 30 Days
               </button>
               <button
                 onClick={() => setDateRange('q4')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                   dateRange === 'q4'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 shadow-xs font-semibold'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-card text-primary shadow-xs font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Q4 2026
@@ -157,30 +158,30 @@ export const ReportsPage: React.FC = () => {
 
         <Card>
           <CardContent className="p-4">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-              Total Sprint Hours
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              Total Estimated Hours
             </span>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
+            <div className="text-2xl font-bold text-primary mt-1">
               {totalEstimatedHours} hrs
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
-              Estimated engineering capacity
+            <div className="text-[11px] text-muted-foreground mt-1">
+              Summed across {totalTasks} tracked tasks
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Manufacturing Yield
             </span>
             <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
               {avgYield !== null ? `${avgYield}%` : '—'}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
-              {productionOrders.length === 0
+            <div className="text-[11px] text-muted-foreground mt-1">
+              {qualityScoredOrders.length === 0
                 ? 'No production orders logged'
-                : 'Average batch quality score'}
+                : `Mean across ${qualityScoredOrders.length} scored batches`}
             </div>
           </CardContent>
         </Card>
@@ -204,7 +205,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {completionTrendData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+            <div className="h-64 flex items-center justify-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
               No project or task data available yet.
             </div>
           ) : (
@@ -212,15 +213,14 @@ export const ReportsPage: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={completionTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
-                      borderColor: '#e2e8f0',
+                      backgroundColor: 'hsl(var(--popover))',
+                      borderColor: 'hsl(var(--border))',
                       borderRadius: '8px',
-                      color: '#0f172a',
-                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                      color: 'hsl(var(--popover-foreground))',
                       fontSize: '12px'
                     }}
                   />
@@ -249,7 +249,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {workloadData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
+            <div className="h-64 flex items-center justify-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
               No team members added yet.
             </div>
           ) : (
@@ -257,15 +257,14 @@ export const ReportsPage: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={workloadData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#ffffff',
-                      borderColor: '#e2e8f0',
+                      backgroundColor: 'hsl(var(--popover))',
+                      borderColor: 'hsl(var(--border))',
                       borderRadius: '8px',
-                      color: '#0f172a',
-                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                      color: 'hsl(var(--popover-foreground))',
                       fontSize: '12px'
                     }}
                   />

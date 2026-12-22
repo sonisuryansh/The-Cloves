@@ -32,10 +32,10 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
         <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
           <AlertTriangle className="w-6 h-6" />
         </div>
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h3 className="text-base font-semibold text-foreground">
           {title}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 mb-6">
+        <p className="text-xs text-muted-foreground mt-2 mb-6">
           {message}
         </p>
 

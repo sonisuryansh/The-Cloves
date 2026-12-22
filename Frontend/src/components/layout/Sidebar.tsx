@@ -13,7 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
-  Zap,
+  Layers,
   Building2,
   Plus
 } from 'lucide-react'
@@ -76,12 +76,12 @@ export const Sidebar: React.FC = () => {
         {
           label: 'Production Control',
           path: '/production',
-          icon: <Cpu className="w-4 h-4 shrink-0 text-emerald-500" />
+          icon: <Cpu className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         },
         {
           label: 'AI Insights',
           path: '/insights',
-          icon: <BrainCircuit className="w-4 h-4 shrink-0 text-indigo-500" />,
+          icon: <BrainCircuit className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />,
           badge: 'AI'
         },
         {
@@ -116,8 +116,10 @@ export const Sidebar: React.FC = () => {
     ...workspaces.map((ws) => ({
       label: (
         <div className="flex flex-col py-0.5">
-          <span className="font-medium text-slate-800 dark:text-slate-200">{ws.name}</span>
-          <span className="text-[10px] text-slate-400">{ws.plan} • {ws.membersCount} members</span>
+          <span className="font-medium text-popover-foreground">{ws.name}</span>
+          <span className="text-[10px] text-muted-foreground">
+            {ws.plan} • {ws.membersCount} members
+          </span>
         </div>
       ),
       onClick: () => setCurrentWorkspace(ws),
@@ -134,23 +136,23 @@ export const Sidebar: React.FC = () => {
   return (
     <aside
       className={cn(
-        'relative flex flex-col h-full min-h-0 max-h-full overflow-hidden border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 transition-all duration-300 z-30 select-none shrink-0',
+        'relative flex flex-col h-full min-h-0 max-h-full overflow-hidden border-r border-border bg-card text-card-foreground transition-all duration-300 z-30 select-none shrink-0',
         sidebarCollapsed ? 'w-[72px]' : 'w-64'
       )}
     >
       {/* Brand & Workspace Switcher Header */}
-      <div className="shrink-0 p-3 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="shrink-0 p-3 border-b border-border">
         <div className="flex items-center justify-between mb-2.5 px-1">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Zap className="w-4 h-4 fill-current" />
+            <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-xs shrink-0">
+              <Layers className="w-4 h-4" />
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col truncate">
-                <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100">
+                <span className="font-bold text-sm tracking-tight text-foreground">
                   The Cloves
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase">
+                <span className="text-[10px] text-muted-foreground font-medium tracking-wide uppercase">
                   PPM & Production
                 </span>
               </div>
@@ -159,8 +161,9 @@ export const Sidebar: React.FC = () => {
 
           <button
             onClick={toggleSidebar}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-accent transition-colors cursor-pointer"
             title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-4 h-4" />
@@ -175,12 +178,12 @@ export const Sidebar: React.FC = () => {
           <DropdownMenu
             align="left"
             trigger={
-              <div className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs font-medium text-slate-700 dark:text-slate-200">
+              <div className="flex items-center justify-between w-full px-2.5 py-1.5 rounded-lg border border-border bg-muted/60 hover:bg-accent transition-colors text-xs font-medium text-foreground">
                 <div className="flex items-center gap-2 truncate">
-                  <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
                   <span className="truncate">{currentWorkspace.name}</span>
                 </div>
-                <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               </div>
             }
             items={workspaceMenuItems}
@@ -191,7 +194,7 @@ export const Sidebar: React.FC = () => {
             className="flex items-center justify-center py-1 cursor-pointer"
             title={currentWorkspace.name}
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-primary" />
           </div>
         )}
       </div>
@@ -201,7 +204,7 @@ export const Sidebar: React.FC = () => {
         {navigationSections.map((section, idx) => (
           <div key={idx} className="space-y-0.5">
             {!sidebarCollapsed && (
-              <h4 className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+              <h4 className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                 {section.title}
               </h4>
             )}
@@ -219,8 +222,8 @@ export const Sidebar: React.FC = () => {
                   className={cn(
                     'flex items-center gap-3 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 relative group',
                     isActive
-                      ? 'bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/60 dark:text-blue-300'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/60'
+                      ? 'bg-primary/10 text-primary font-semibold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                   )}
                 >
                   {item.icon}
@@ -231,7 +234,7 @@ export const Sidebar: React.FC = () => {
                         'ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full',
                         item.badge === 'AI'
                           ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                          : 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300'
+                          : 'bg-primary/15 text-primary'
                       )}
                     >
                       {item.badge}
@@ -239,7 +242,7 @@ export const Sidebar: React.FC = () => {
                   )}
                   {/* Tooltip for collapsed mode */}
                   {sidebarCollapsed && (
-                    <div className="absolute left-full ml-2 px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
+                    <div className="absolute left-full ml-2 px-2 py-1 rounded bg-popover text-popover-foreground border border-border text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
                       {item.label}
                     </div>
                   )}
@@ -251,10 +254,10 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       {/* User Footer Profile (fixed at bottom) */}
-      <div className="shrink-0 p-2.5 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900/90">
+      <div className="shrink-0 p-2.5 border-t border-border bg-card">
         <NavLink
           to="/settings"
-          className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+          className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-accent transition-colors"
         >
           <Avatar
             name={currentUser.name || 'User'}
@@ -264,10 +267,10 @@ export const Sidebar: React.FC = () => {
           />
           {!sidebarCollapsed && (
             <div className="flex flex-col truncate">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+              <span className="text-xs font-semibold text-foreground truncate">
                 {currentUser.name || 'Account'}
               </span>
-              <span className="text-[10px] text-slate-400 truncate">
+              <span className="text-[10px] text-muted-foreground truncate">
                 {currentUser.role || (isAdmin ? 'Admin' : 'Member')}
               </span>
             </div>

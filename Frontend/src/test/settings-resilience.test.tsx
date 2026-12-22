@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { Skeleton, DashboardCardSkeleton } from '@/components/common/LoadingSkeleton'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { useAppStore } from '@/stores/useAppStore'
 
 // Component that intentionally throws for ErrorBoundary testing
 const FaultyComponent: React.FC<{ shouldThrow?: boolean }> = ({ shouldThrow }) => {
@@ -45,6 +46,22 @@ describe('Phase 11: Settings & Workspace Configuration UI', () => {
     const securityTabBtn = screen.getByRole('button', { name: /Security & Audit/i })
     fireEvent.click(securityTabBtn)
     expect(screen.getByText('Security & Authentication Controls')).toBeInTheDocument()
+  })
+
+  it('switches between light, dark, and accent themes cleanly on documentElement', () => {
+    render(<SettingsPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Appearance/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^Dark$/i }))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(useAppStore.getState().theme).toBe('dark')
+
+    fireEvent.click(screen.getByRole('button', { name: /Industrial Mint/i }))
+    expect(document.documentElement.getAttribute('data-accent')).toBe('emerald')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Light$/i }))
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(useAppStore.getState().theme).toBe('light')
   })
 })
 

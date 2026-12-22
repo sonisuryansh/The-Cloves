@@ -6,19 +6,15 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/common/EmptyState'
 import {
-  Sparkles,
   AlertTriangle,
   CheckCircle,
   ShieldAlert,
   Info,
   ArrowRight,
   Filter,
-  Check,
   X,
   BrainCircuit,
-  TrendingDown,
-  Layers,
-  Clock
+  TrendingDown
 } from 'lucide-react'
 import { formatDate } from '@/lib/dates'
 import { useNavigate } from 'react-router-dom'
@@ -45,11 +41,12 @@ export const AiInsightsPage: React.FC = () => {
 
   const criticalCount = aiInsights.filter((i) => i.severity === 'critical' && !i.isReviewed).length
   const highCount = aiInsights.filter((i) => i.severity === 'high' && !i.isReviewed).length
+  const mediumCount = aiInsights.filter((i) => i.severity === 'medium' && !i.isReviewed).length
   const reviewedCount = aiInsights.filter((i) => i.isReviewed).length
   const healthIndex =
     projects.length === 0 && aiInsights.length === 0
       ? null
-      : Math.max(0, Math.min(100, 100 - criticalCount * 15 - highCount * 8))
+      : Math.max(0, Math.min(100, 100 - criticalCount * 12 - highCount * 6 - mediumCount * 2))
 
   return (
     <div className="space-y-6">
@@ -82,7 +79,7 @@ export const AiInsightsPage: React.FC = () => {
         <Card className="border-amber-200 dark:border-amber-900/40">
           <CardContent className="p-4">
             <span className="text-[11px] font-semibold text-amber-600 uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> High Urgency
+              <AlertTriangle className="w-3.5 h-3.5" /> High Urgency
             </span>
             <div className="text-2xl font-extrabold text-amber-600 mt-1">
               {highCount}
@@ -109,29 +106,29 @@ export const AiInsightsPage: React.FC = () => {
 
         <Card>
           <CardContent className="p-4">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-blue-500" /> Health Index
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5 text-primary" /> Health Index
             </span>
-            <div className="text-2xl font-extrabold text-blue-600 mt-1">
+            <div className="text-2xl font-extrabold text-primary mt-1">
               {healthIndex !== null ? `${healthIndex} / 100` : '—'}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
-              Overall project schedule stability
+            <div className="text-[11px] text-muted-foreground mt-1">
+              Computed from unreviewed risk severity
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Multi-Dimensional Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-card border border-border shadow-xs text-xs">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-500 font-medium">Severity:</span>
+            <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground font-medium">Severity:</span>
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">All Severities</option>
               <option value="critical">Critical</option>
@@ -141,11 +138,11 @@ export const AiInsightsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">Category:</span>
+            <span className="text-muted-foreground font-medium">Category:</span>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">All Categories</option>
               <option value="deadline_risk">Deadline Risk</option>
@@ -156,11 +153,11 @@ export const AiInsightsPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">Status:</span>
+            <span className="text-muted-foreground font-medium">Status:</span>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="h-8 px-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-200 focus:outline-none"
+              onChange={(e) => setStatusFilter(e.target.value as 'all' | 'unreviewed' | 'reviewed')}
+              className="h-8 px-2 text-xs bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="all">All Items</option>
               <option value="unreviewed">Active / Unreviewed</option>
@@ -169,7 +166,7 @@ export const AiInsightsPage: React.FC = () => {
           </div>
         </div>
 
-        <span className="text-slate-400 font-medium">
+        <span className="text-muted-foreground font-medium">
           Showing {filtered.length} of {aiInsights.length} insights
         </span>
       </div>
@@ -305,7 +302,7 @@ export const AiInsightsPage: React.FC = () => {
 
         {filtered.length === 0 && (
           <EmptyState
-            icon={<Sparkles className="w-6 h-6" />}
+            icon={<BrainCircuit className="w-6 h-6" />}
             title={aiInsights.length === 0 ? 'No insights generated yet' : 'No insights match your active filters'}
             description={
               aiInsights.length === 0

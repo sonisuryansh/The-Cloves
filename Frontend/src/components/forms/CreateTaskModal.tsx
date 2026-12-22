@@ -2,6 +2,9 @@ import React, { useState } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { Label } from '@/components/ui/Label'
+import { Textarea } from '@/components/ui/Textarea'
+import { NativeSelect } from '@/components/ui/NativeSelect'
 import { useAppStore } from '@/stores/useAppStore'
 import { TaskPriority } from '@/types'
 import { toast } from 'sonner'
@@ -74,29 +77,23 @@ export const CreateTaskModal: React.FC = () => {
       maxWidth="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Project Selector */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Project
-          </label>
-          <select
+        <div className="space-y-1.5">
+          <Label>Project</Label>
+          <NativeSelect
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
-            className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.key} — {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
 
-        {/* Task Title */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Title *
-          </label>
+        <div className="space-y-1.5">
+          <Label>Title *</Label>
           <Input
             value={title}
             onChange={(e) => {
@@ -109,46 +106,37 @@ export const CreateTaskModal: React.FC = () => {
           />
         </div>
 
-        {/* Description */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Description
-          </label>
-          <textarea
+        <div className="space-y-1.5">
+          <Label>Description</Label>
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="Provide relevant technical context, test requirements, or acceptance criteria..."
-            className="w-full p-2.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400"
           />
         </div>
 
-        {/* Priority & Assignee Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Priority
-            </label>
-            <select
+          <div className="space-y-1.5">
+            <Label>Priority</Label>
+            <NativeSelect
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
               <option value="high">High</option>
               <option value="urgent">Urgent (Critical Path)</option>
-            </select>
+            </NativeSelect>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Assignee
-            </label>
-            <select
+          <div className="space-y-1.5">
+            <Label>Assignee</Label>
+            <NativeSelect
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full"
             >
               <option value="">Unassigned</option>
               {teamMembers.map((user) => (
@@ -156,28 +144,22 @@ export const CreateTaskModal: React.FC = () => {
                   {user.name}{user.department ? ` (${user.department})` : ''}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
 
-        {/* Due Date & Effort */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Due Date
-            </label>
-            <input
+          <div className="space-y-1.5">
+            <Label>Due Date</Label>
+            <Input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Estimated Effort (hours)
-            </label>
+          <div className="space-y-1.5">
+            <Label>Estimated Effort (hours)</Label>
             <Input
               type="number"
               min="1"
@@ -188,8 +170,7 @@ export const CreateTaskModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
           <Button
             type="button"
             variant="outline"
@@ -197,7 +178,11 @@ export const CreateTaskModal: React.FC = () => {
           >
             Cancel
           </Button>
-          <Button type="submit" disabled={projects.length === 0} title={projects.length === 0 ? 'Create a project first' : undefined}>
+          <Button
+            type="submit"
+            disabled={projects.length === 0}
+            title={projects.length === 0 ? 'Create a project first' : undefined}
+          >
             Create Task
           </Button>
         </div>
