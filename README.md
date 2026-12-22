@@ -138,10 +138,10 @@ npm test   # uses mongodb-memory-server automatically
 
 ---
 
-## Author
+## Contributors
 
-**Suryansh Soni**  
-B.Tech – IoTBC  
+**Suryansh Soni** || **Shobhit Kumar** || **Vansh Dixit** || **Abhikalp Shikhar**
+
 GitHub: [@sonisuryansh](https://github.com/sonisuryansh)
 
 ---
