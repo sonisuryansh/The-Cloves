@@ -500,7 +500,7 @@ export const TaskDetailDrawer: React.FC = () => {
         onClose={() => setIsDeleting(false)}
         onConfirm={handleDelete}
         title={`Delete task ${task.key}?`}
-        message="This action will permanently remove the task and all attached comments. This operation is simulated locally."
+        message="This action will permanently remove the task and all attached comments."
         confirmLabel="Delete Task"
         isDestructive={true}
       />

@@ -15,7 +15,7 @@ interface ProjectProgressTableProps {
 
 function renderStatus(status: ForecastStatus | null) {
   if (!status) {
-    return <span className="text-slate-400">—</span>
+    return <span className="text-muted-foreground">—</span>
   }
   switch (status) {
     case 'COMPLETED':
@@ -45,15 +45,15 @@ export const ProjectProgressTable: React.FC<ProjectProgressTableProps> = ({
       <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <CardTitle id="project-progress-table-caption" className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-600" />
+            <Layers className="w-4 h-4 text-primary" />
             <span>Project Progress</span>
           </CardTitle>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Server-computed progress, remaining points, and schedule forecasts
           </p>
         </div>
         {apiUnavailable && (
-          <span className="text-[11px] font-medium text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md w-fit">
+          <span className="text-[11px] font-medium text-muted-foreground bg-muted border border-border px-2.5 py-1 rounded-md w-fit">
             Dashboard API unavailable — showing —
           </span>
         )}
@@ -61,16 +61,16 @@ export const ProjectProgressTable: React.FC<ProjectProgressTableProps> = ({
 
       <CardContent className="p-0">
         {isLoading ? (
-          <div className="p-6 text-center text-xs text-slate-400">
+          <div className="p-6 text-center text-xs text-muted-foreground">
             Loading project forecasts...
           </div>
         ) : rows.length === 0 ? (
-          <div className="px-6 py-8 text-center space-y-2 border-t border-slate-100">
-            <p className="text-xs font-medium text-slate-500">Create your first project</p>
+          <div className="px-6 py-8 text-center space-y-2 border-t border-border">
+            <p className="text-xs font-medium text-muted-foreground">Create your first project</p>
             <button
               type="button"
               onClick={onCreateProject}
-              className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
             >
               + New Project
             </button>
@@ -80,32 +80,32 @@ export const ProjectProgressTable: React.FC<ProjectProgressTableProps> = ({
             tabIndex={0}
             role="region"
             aria-labelledby="project-progress-table-caption"
-            className="responsive-table-wrapper border-t border-slate-100"
+            className="responsive-table-wrapper border-t border-border"
           >
             <table className="text-left text-xs">
-              <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 sticky top-0 z-10">
+              <thead className="bg-muted/60 text-[11px] uppercase tracking-wider text-muted-foreground sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className="px-5 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-5 py-3 font-semibold border-b border-border">
                     Project
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-4 py-3 font-semibold border-b border-border">
                     Progress %
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-4 py-3 font-semibold border-b border-border">
                     Remaining points
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-4 py-3 font-semibold border-b border-border">
                     Deadline
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-4 py-3 font-semibold border-b border-border">
                     Forecast date
                   </th>
-                  <th scope="col" className="px-5 py-3 font-semibold border-b border-slate-200/80">
+                  <th scope="col" className="px-5 py-3 font-semibold border-b border-border">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {rows.map((row) => (
                   <tr
                     key={row.id}
@@ -117,28 +117,28 @@ export const ProjectProgressTable: React.FC<ProjectProgressTableProps> = ({
                         onRowClick(row.id)
                       }
                     }}
-                    className="hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 cursor-pointer transition-colors"
+                    className="hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring cursor-pointer transition-colors"
                   >
-                    <th scope="row" className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                    <th scope="row" className="px-5 py-3.5 font-semibold text-foreground whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {row.key && (
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                             {row.key}
                           </span>
                         )}
                         <span className="truncate max-w-[220px]">{row.name}</span>
                       </div>
                     </th>
-                    <td data-label="Progress %" className="px-4 py-3.5 text-slate-700 tabular-nums whitespace-nowrap">
+                    <td data-label="Progress %" className="px-4 py-3.5 text-foreground/85 tabular-nums whitespace-nowrap">
                       {row.progressPercentage !== null ? `${row.progressPercentage}%` : '—'}
                     </td>
-                    <td data-label="Remaining points" className="px-4 py-3.5 text-slate-700 tabular-nums whitespace-nowrap">
+                    <td data-label="Remaining points" className="px-4 py-3.5 text-foreground/85 tabular-nums whitespace-nowrap">
                       {row.remainingPoints !== null ? row.remainingPoints : '—'}
                     </td>
-                    <td data-label="Deadline" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                    <td data-label="Deadline" className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
                       {row.deadline ? formatDate(row.deadline, 'MMM d, yyyy') : '—'}
                     </td>
-                    <td data-label="Forecast date" className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                    <td data-label="Forecast date" className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
                       {row.forecastDate ? formatDate(row.forecastDate, 'MMM d, yyyy') : '—'}
                     </td>
                     <td data-label="Status" className="px-5 py-3.5 whitespace-nowrap">

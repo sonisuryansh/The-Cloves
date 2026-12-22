@@ -13,11 +13,11 @@ export const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children
   if (!isAdminUser(currentUser)) {
     return (
       <Card className="p-8 text-center space-y-3 max-w-lg mx-auto mt-10">
-        <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+        <div className="w-10 h-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center mx-auto">
           <ShieldAlert className="w-5 h-5" />
         </div>
-        <h2 className="text-base font-bold text-slate-900">Admin Access Required</h2>
-        <p className="text-xs text-slate-500">
+        <h2 className="text-base font-bold text-foreground">Admin Access Required</h2>
+        <p className="text-xs text-muted-foreground">
           This section is restricted to workspace administrators.
         </p>
         <div className="pt-1">

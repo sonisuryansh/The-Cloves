@@ -41,11 +41,9 @@ export const ProjectDetailPage: React.FC = () => {
   } = useAppStore()
 
   const [activeTab, setActiveTab] = useState('overview')
-  const [mockFiles, setMockFiles] = useState([
-    { id: 'f-1', name: 'System_Architecture_Rev2.pdf', size: '2.4 MB', date: '2026-10-10' },
-    { id: 'f-2', name: 'LiDAR_Sensor_Fusion_Spec.docx', size: '1.1 MB', date: '2026-10-12' },
-    { id: 'f-3', name: 'CAN_FD_Telemetry_Schema.json', size: '48 KB', date: '2026-10-13' }
-  ])
+  const [projectFiles, setProjectFiles] = useState<
+    { id: string; name: string; size: string; date: string }[]
+  >([])
 
   const projects = getComputedProjects()
   const project = projects.find((p) => p.id === id) || projects[0]
@@ -71,7 +69,7 @@ export const ProjectDetailPage: React.FC = () => {
     { id: 'board', label: 'Board', icon: <GanttChartSquare className="w-3.5 h-3.5" />, badge: projectTasks.length },
     { id: 'list', label: 'List', icon: <FileText className="w-3.5 h-3.5" />, badge: projectTasks.length },
     { id: 'timeline', label: 'Timeline', icon: <Calendar className="w-3.5 h-3.5" /> },
-    { id: 'files', label: 'Files', icon: <Upload className="w-3.5 h-3.5" />, badge: mockFiles.length },
+    { id: 'files', label: 'Files', icon: <Upload className="w-3.5 h-3.5" />, badge: projectFiles.length },
     { id: 'activity', label: 'Activity', icon: <Activity className="w-3.5 h-3.5" /> }
   ]
 
@@ -84,7 +82,7 @@ export const ProjectDetailPage: React.FC = () => {
       size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
       date: new Date().toISOString().split('T')[0]
     }
-    setMockFiles([newF, ...mockFiles])
+    setProjectFiles([newF, ...projectFiles])
     toast.success(`Attached document: ${file.name}`)
   }
 
@@ -450,45 +448,52 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* ================= TAB 5: FILES ================= */}
       {activeTab === 'files' && (
-        <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="p-6 rounded-xl bg-card border border-border shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-foreground">
               Project Attachments & Documents
             </h3>
             <label className="cursor-pointer">
               <input type="file" onChange={handleFileUpload} className="hidden" />
-              <Button size="xs" variant="outline" leftIcon={<Upload className="w-3.5 h-3.5" />}>
-                Upload Document
-              </Button>
+              <span className="inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border border-input bg-background text-foreground hover:bg-accent transition-colors">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Document</span>
+              </span>
             </label>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {mockFiles.map((file) => (
-              <div key={file.id} className="py-3 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-4 h-4 text-blue-500" />
-                  <div>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      {file.name}
-                    </span>
-                    <div className="text-[11px] text-slate-400">
-                      {file.size} • Uploaded {file.date}
+          {projectFiles.length === 0 ? (
+            <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
+              No files uploaded to this project yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {projectFiles.map((file) => (
+                <div key={file.id} className="py-3 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-3">
+                    <FileText className="w-4 h-4 text-primary" />
+                    <div>
+                      <span className="font-semibold text-foreground">
+                        {file.name}
+                      </span>
+                      <div className="text-[11px] text-muted-foreground">
+                        {file.size} • Uploaded {file.date}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => toast.success(`Downloaded ${file.name}`)}
-                  leftIcon={<Download className="w-3.5 h-3.5" />}
-                >
-                  Download
-                </Button>
-              </div>
-            ))}
-          </div>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => toast.success(`Downloaded ${file.name}`)}
+                    leftIcon={<Download className="w-3.5 h-3.5" />}
+                  >
+                    Download
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
